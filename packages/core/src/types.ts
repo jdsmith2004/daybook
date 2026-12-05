@@ -281,6 +281,8 @@ export interface Settings {
   pat?: PatRec | null;
   /** the free lifetime gift, claimed while it was offered (supporter.ts). Optional, so older records need no change. */
   gift?: Gift | null;
+  /** the day the gift card on Today was put off (support.ts giftAsk). Optional. */
+  giftNo?: DayKey | null;
   /** the last answer to "Do you like Daybook so far?", and its day (see like.ts). Only Yes ends the question. Optional. */
   likeAsk?: { a: 'yes' | 'no'; d: DayKey } | null;
   /** the day "Do you like Daybook so far?" last came (see like.ts). Optional, so older records need no change. */

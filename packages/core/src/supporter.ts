@@ -159,6 +159,8 @@ export interface Gift {
   /** when it was claimed, ms */
   at: number;
 }
+/** the start of the window, ms: December 5, 2026, the day the owner said to build it, in Chicago */
+export const PROMO_FROM = Date.parse('2026-12-05T06:00:00Z');
 /** the end of the window, ms: the end of December 31, 2026, in Chicago (CST, UTC-6) */
 export const PROMO_UNTIL = Date.parse('2027-01-01T06:00:00Z');
 /** the last day of the window, in words, for the card and the store text */
@@ -172,7 +174,7 @@ export function normGift(x: unknown): Gift | null {
   return { at };
 }
 /** whether the window for claiming is open now */
-export const promoOpen = (now = Date.now(), until = PROMO_UNTIL): boolean => now < until;
+export const promoOpen = (now = Date.now(), until = PROMO_UNTIL): boolean => now >= PROMO_FROM && now < until;
 /** whether a gift is held: claimed while the window was open, kept for good */
 export const giftHeld = (st: Pick<Settings, 'gift'> | null | undefined): boolean => !!normGift(st?.gift);
 /** the better of two gifts: the earlier claim (both mean the same; the earlier is the one that was really first) */

@@ -17,7 +17,7 @@ import { changeSettings, type Change } from './actions';
 import type { AcctWhy } from './accounts';
 import { addDays, diffDays, eventsOf, isKey, isTime, logicalKey } from './legacy/core.js';
 import { riskAt } from './risk';
-import { isSupporter, LIFETIME_USD, PATTERN_FROM, SITE_URL, SUPPORT_MIN, SUPPORT_URL } from './supporter';
+import { giftClaimable, isSupporter, LIFETIME_USD, PATTERN_FROM, PROMO_LAST, SITE_URL, SUPPORT_MIN, SUPPORT_URL } from './supporter';
 import type { DayKey, Days, Settings } from './types';
 
 export const SITE_PAGES = { support: SITE_URL + '/support.html', privacy: SITE_URL + '/privacy.html', terms: SITE_URL + '/terms.html' };
@@ -61,6 +61,8 @@ export function tipQuiet(days: Days, st: Settings, near: TipNear): boolean {
     hours, no slip in the last TIP_CALM days, and no other ask in the last TIP_SPACE days */
 function askable(days: Days, st: Settings, tk: DayKey, hour: number, url: string, near: TipNear | null): boolean {
   if (!url || isSupporter(st, near?.now)) return false;
+  /* while the free gift can be claimed, it is the ask: nobody is asked to pay for what is free right now */
+  if (giftClaimable(st, near?.now ?? Date.parse(tk + 'T18:00:00Z'))) return false;
   if (hour < TIP_HOURS[0] || hour >= TIP_HOURS[1]) return false;
   if (near && tipQuiet(days, st, near)) return false;
   for (const k of [st.tipAsk, st.tipMo]) if (isKey(k) && diffDays(tk, k as DayKey) < TIP_SPACE) return false;
@@ -111,6 +113,44 @@ export const tipButton = (days: Days, tk: DayKey, url = SUPPORT_URL, st: Setting
 export const tipAnswered = (st: Settings, tk: DayKey, now = Date.now()): Change => ({
   st: changeSettings(st, (s) => void (s.tipAsk = tk), now),
 });
+
+/* ---------- the free lifetime gift (supporter.ts Gift) ---------- */
+
+/** whether Today shows the gift card: while the gift can be claimed, never in the TIP_QUIET hours after an SOS or a slip, and
+    not again on a day it was put off ("Not today"). It is the one ask while it shows (the tip asks wait, askable). */
+export function giftAsk(days: Days, st: Settings, tk: DayKey, near: TipNear): boolean {
+  if (!giftClaimable(st, near.now)) return false;
+  if (st.giftNo === tk) return false;
+  return !tipQuiet(days, st, near);
+}
+/** the card put off for today: it comes back tomorrow, while the gift is offered */
+export const giftLater = (st: Settings, tk: DayKey, now = Date.now()): Change => ({
+  st: changeSettings(st, (s) => void (s.giftNo = tk), now),
+});
+
+/** the gift's words: plain, sure, and true (nothing it opens is called a price it never had) */
+export const GIFT_WORDS = {
+  /** the card on Today */
+  eb: 'A gift, until ' + PROMO_LAST,
+  h: 'Become a lifetime supporter, free.',
+  p: 'Sync, a safe copy of your log and your whole pattern, yours for good. No payment, no account, no catch.',
+  go: 'Claim it',
+  no: 'Not today',
+  /** the small button at the top of Today, while the gift can be claimed */
+  top: 'Free gift',
+  /** the gift page */
+  title: 'A gift from Daybook',
+  line: 'Everything a supporter gets, free and for good, when you claim it by ' + PROMO_LAST + '.',
+  claim: 'Claim my gift',
+  note: 'No payment, no account, no catch.',
+  tip: 'I would rather leave a tip',
+  late: 'The free gift ended on ' + PROMO_LAST + '.',
+  /** after the claim */
+  doneTitle: 'You are a lifetime supporter',
+  doneLine: 'Sync, a safe copy and your whole pattern are open for you, for good. Keep feeding your fire.',
+  done: 'Done',
+  since: 'A lifetime supporter since',
+};
 
 const M = '$' + SUPPORT_MIN;
 /** what a tip opens, in a sentence; live: Daybook Pattern is on sale, so a new tip opens sync and the safe copy */

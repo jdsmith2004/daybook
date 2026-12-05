@@ -60,6 +60,8 @@ export const PULSE_USE = [
   'tip_open',
   'acct_open',
   'acct_made',
+  /* the free lifetime gift was claimed (supporter.ts Gift): nothing was paid, so it is counted, unlike a tip */
+  'gift_claim',
 ] as const;
 /** once for each phone: opened again 7 or more days, and 30 or more days, after it was first opened */
 export const PULSE_RET = ['ret_7', 'ret_30'] as const;
@@ -138,6 +140,7 @@ export function pulseMeaning(k: string): string {
     tip_open: 'Opened the tip page',
     acct_open: 'Opened the account page',
     acct_made: 'Made an account',
+    gift_claim: 'Claimed the free lifetime gift',
   };
   return w[k] || k;
 }

@@ -17,8 +17,13 @@
    where syncTips claims it; the first tab hears of the id through the storage event and claims it too. */
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
+  claimGift as claimGiftOn,
+  giftBest,
+  normGift,
   normPat,
   normSup,
+  type Gift,
+  type Settings,
   PAT_MONTHLY_USD,
   PAT_WORDS,
   patActive,
@@ -109,6 +114,8 @@ export interface TipHost {
   save: (sup: Supporter) => void;
   /** the same for the Daybook Pattern record */
   savePat: (pat: PatRec) => void;
+  /** the same for the free gift */
+  saveGift: (gift: Gift) => void;
   /** the server now says this account is a supporter: sync may go on */
   resume: () => void;
   /** a line at the bottom of the screen */
@@ -123,22 +130,25 @@ export function setTipHost(h: TipHost | null) {
 
 const KEPT = 'daybook.sup';
 const KEPT_PAT = 'daybook.pat';
+const KEPT_GIFT = 'daybook.gift';
 /** the web tip's Checkout Session id, between Stripe sending the person back and Daybook claiming it (tipped.js) */
 const PENDING = 'daybook.tipped';
 /** the Daybook tab's answer to the tip tab: it heard the id (public/tipped.js reads the same name) */
 const HEARD = 'daybook.tipped.heard';
 let kept: Supporter | null = null;
 let keptP: PatRec | null = null;
+let keptG: Gift | null = null;
 let keptRead: Promise<void> | null = null;
 const listeners = new Set<(s: Supporter) => void>();
 
 /** reads the kept record, once */
 export function loadKept(): Promise<void> {
   if (!keptRead)
-    keptRead = AsyncStorage.multiGet([KEPT, KEPT_PAT])
-      .then(([[, raw], [, rawP]]) => {
+    keptRead = AsyncStorage.multiGet([KEPT, KEPT_PAT, KEPT_GIFT])
+      .then(([[, raw], [, rawP], [, rawG]]) => {
         kept = raw ? normSup(JSON.parse(raw)) : null;
         keptP = rawP ? normPat(JSON.parse(rawP)) : null;
+        keptG = rawG ? normGift(JSON.parse(rawG)) : null;
       })
       .catch(() => undefined);
   return keptRead;
@@ -147,6 +157,8 @@ export function loadKept(): Promise<void> {
 export const keptSup = (): Supporter | null => kept;
 /** the Daybook Pattern record kept on this device (after loadKept), or null */
 export const keptPat = (): PatRec | null => keptP;
+/** the free gift kept on this device (after loadKept), or null */
+export const keptGift = (): Gift | null => keptG;
 
 /** a new record from a tip arrived: called with it (for a thank-you on screen) */
 export function onTipped(fn: (s: Supporter) => void): () => void {
@@ -179,6 +191,39 @@ async function keepP(rec: unknown): Promise<PatRec | null> {
   if (changed) await AsyncStorage.setItem(KEPT_PAT, JSON.stringify(best)).catch(() => undefined);
   if (best) host?.savePat(best);
   return best;
+}
+
+/** the same for the free gift */
+async function keepG(rec: unknown): Promise<Gift | null> {
+  await loadKept();
+  const best = giftBest(keptG, normGift(rec));
+  const changed = JSON.stringify(best) !== JSON.stringify(keptG);
+  keptG = best;
+  if (changed) await AsyncStorage.setItem(KEPT_GIFT, JSON.stringify(best)).catch(() => undefined);
+  if (best) host?.saveGift(best);
+  return best;
+}
+
+/** sends the gift to the server, when signed in, so the account syncs; what the server keeps, or null */
+async function sendGift(g: Gift): Promise<Gift | null> {
+  if (!host?.account()) return null;
+  const r = await host.api('POST', '?gift=1', { at: g.at });
+  if (!r || r.status !== 200) return null;
+  const got = normGift(r.body.gift);
+  if (got) host.resume();
+  return got;
+}
+
+/** The free lifetime gift, claimed on this device (core claimGift: only while it is offered, and not by a supporter). Kept here
+    first, on the settings and in the copy apart from the log, so it is never lost; then sent to the server when signed in (a
+    signed-out phone sends it when it signs in, syncTips). Gives back the gift, or null when it could not be claimed. */
+export async function claimGiftHere(st: Settings, now = Date.now()): Promise<Gift | null> {
+  const next = claimGiftOn(st, now);
+  const g = normGift(next.gift);
+  if (!g) return null;
+  const kept = await keepG(g);
+  if (kept) sendGift(kept).catch(() => undefined);
+  return kept;
 }
 
 /* ---------- the server ---------- */
@@ -512,7 +557,13 @@ export function syncTips(ask = false): Promise<TipSync> {
     };
     if (host?.account()) {
       const r = await host.api('GET', '?sup=1');
-      if (r && r.status === 200) heard({ sup: normSup(r.body.sup), pat: normPat(r.body.pat) });
+      if (r && r.status === 200) {
+        heard({ sup: normSup(r.body.sup), pat: normPat(r.body.pat) });
+        /* the free gift: the server's kept here, and this phone's sent when the server does not have it yet */
+        const serverGift = normGift(r.body.gift);
+        const g = await keepG(serverGift);
+        if (g && (!serverGift || serverGift.at !== g.at)) await sendGift(g).catch(() => null);
+      }
       if (server) await keep(server);
       if (serverPat) await keepP(serverPat);
     }

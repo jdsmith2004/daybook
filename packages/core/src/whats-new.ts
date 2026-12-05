@@ -25,6 +25,17 @@ export interface NewItem {
     live before it, so it leads with what 1.3.0 changed (the owner, November 2, 2026). */
 export const WHATS_NEW: { v: string; items: NewItem[] }[] = [
   {
+    /* 1.3.7 (December 5, 2026): the free lifetime gift, until December 31 (core supporter.ts Gift) */
+    v: '1.3.7',
+    items: [
+      {
+        t: 'A gift, until December 31',
+        line: 'Become a lifetime supporter for free: sync, a safe copy of your log and your whole pattern, yours for good. Claim it on Today.',
+        art: 'flame',
+      },
+    ],
+  },
+  {
     /* 1.3.6 (December 4, 2026): a calmer Today with its lower half redrawn, a lesson's deed written into the journal, and Listen
        playing on from card to card. Also in it: Welcome back as a light card, the length ask on every lesson, "I already do this" */
     v: '1.3.6',

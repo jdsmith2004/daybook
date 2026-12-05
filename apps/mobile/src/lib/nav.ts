@@ -28,6 +28,7 @@ export const SHEETS = [
   'counts',
   'stats',
   'tip',
+  'gift',
   'month',
   'recheck',
   'notes',

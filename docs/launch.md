@@ -148,7 +148,21 @@ fix-only build can leave it out. The store's What's New box (step 6) says the sa
   `accountability` for Friends in place of `reset,days`).
 - **Promotional text:** New: Friends, in beta. Add a friend with a code and keep each other going. Free, with no ads and nothing
   sold. A slip is data, not a reset.
-- **What's New in This Version** (1.3.6, December 4, 2026; main after f79859c0, the commit 1.3.5 was built from):
+  **From 1.3.7 until December 31, 2026** (promotional text changes without a review, so put it back to the line above on
+  January 1): `A gift until December 31: become a lifetime supporter for free. Sync, a safe copy of your log and your whole
+pattern, yours for good. No payment, no catch.` (Nothing in it names a former price: Daybook Pattern is not on sale.)
+- **What's New in This Version** (1.3.7, December 5, 2026):
+
+  > A gift, until December 31: become a lifetime supporter of Daybook for free. One tap on Today opens sync, a safe copy of
+  > your log and your whole pattern, and they stay yours for good. No payment, no account needed, no catch.
+
+  For 1.3.7 in App Store Connect: the version number, this What's New, the build, and the promotional text above. The privacy
+  label does not change (one new count, `gift_claim`, is on the privacy page; it is product interaction, already Yes). Review
+  notes: add "Until December 31, 2026, the supporter extras (normally opened by the tip in-app purchases) can be claimed for
+  free with one tap on Today. Nothing is sold outside in-app purchase, and nothing is charged for the gift." Checked for porn,
+  pornography, pornfree, NoFap, sex, nude, xxx, explicit, adult and erotic: none.
+
+- **What's New** for 1.3.6 (December 4, 2026; main after f79859c0, the commit 1.3.5 was built from): December 4, 2026; main after f79859c0, the commit 1.3.5 was built from):
 
   > Today is calmer: fewer pop-ups, and the same order every day, hard day or not. Its lower half is redrawn, with who you are
   > becoming set in the light of your flame, a short line of your day, and one card for the whole evening.

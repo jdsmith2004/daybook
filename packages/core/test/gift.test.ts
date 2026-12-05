@@ -4,6 +4,8 @@ import { describe, expect, it } from 'vitest';
 import * as core from '../src/index';
 import {
   claimGift,
+  giftAsk,
+  giftLater,
   extraOpen,
   giftClaimable,
   giftHeld,
@@ -68,12 +70,29 @@ describe('the free lifetime gift', () => {
     expect(patOpen(b, later, PROMO_UNTIL + 86400_000)).toBe(true);
   });
 
-  it('stops the tip asks', () => {
-    const b = claimGift(st(), IN);
+  it('the window opens on December 5, 2026', () => {
+    expect(promoOpen(Date.parse('2026-12-04T23:00:00-06:00'))).toBe(false);
+    expect(promoOpen(Date.parse('2026-12-05T00:00:00-06:00'))).toBe(true);
+  });
+
+  it('while it can be claimed it is the one ask; once held, every tip ask stops for good', () => {
     const tk = '2026-12-10';
-    expect(tipAsk({}, b, tk, 12, null, 'https://x', { now: IN, sos: null })).toBe(false);
+    const near = { now: IN, sos: null };
+    expect(tipAsk({}, st(), tk, 12, null, 'https://x', near)).toBe(false);
+    expect(giftAsk({}, st(), tk, near)).toBe(true);
+    /* put off for today: back tomorrow */
+    expect(giftAsk({}, giftLater(st(), tk, IN).st!, tk, near)).toBe(false);
+    expect(giftAsk({}, giftLater(st(), tk, IN).st!, '2026-12-11', { now: IN + 86400_000, sos: null })).toBe(true);
+    /* never in the hours after an SOS */
+    expect(giftAsk({}, st(), tk, { now: IN, sos: IN - 3600_000 })).toBe(false);
+    const b = claimGift(st(), IN);
+    expect(giftAsk({}, b, tk, near)).toBe(false);
     expect(tipButton({}, tk, 'https://x', b, IN)).toBe(false);
-    expect(tipAsk({}, st(), tk, 12, null, 'https://x', { now: IN, sos: null })).toBe(true);
+    const after = { now: AFTER + 86400_000 * 3, sos: null };
+    expect(tipAsk({}, b, '2027-01-04', 12, null, 'https://x', after)).toBe(false);
+    /* someone who never claimed it is asked for a tip again once it is over */
+    expect(giftAsk({}, st(), '2027-01-04', after)).toBe(false);
+    expect(tipAsk({}, st(), '2027-01-04', 12, null, 'https://x', after)).toBe(true);
   });
 
   it('newer settings from the account without it do not take it away', () => {

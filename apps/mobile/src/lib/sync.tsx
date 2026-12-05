@@ -29,7 +29,7 @@ import {
   type SyncRecord,
   type SyncTransport,
 } from '@daybook/core';
-import { changeSettings, keepPat, keepSup, type PatRec, type Supporter } from '@daybook/core';
+import { changeSettings, keepGift, keepPat, keepSup, type Gift, type PatRec, type Supporter } from '@daybook/core';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AppState } from 'react-native';
 
@@ -43,7 +43,7 @@ import { accessToken, forgetSession, keepApple, loadSession, saveSignInLater, Si
 import { SYNC_URL, syncOffered } from './config';
 import { here } from './here';
 import { useStore } from './store';
-import { keptPat, keptSup, loadKept, setTipHost, syncTips, watchAppleTips } from './tip';
+import { keptGift, keptPat, keptSup, loadKept, setTipHost, syncTips, watchAppleTips } from './tip';
 
 const KEY = 'daybook.sync';
 const EVERY = 5 * 60_000;
@@ -800,6 +800,15 @@ export function SyncProvider({ children, onErased }: { children: ReactNode; onEr
     },
     [current, apply],
   );
+  const saveGift = useCallback(
+    (gift: Gift) => {
+      const st = current().snap.settings;
+      if (!st) return;
+      const next = keepGift(st, gift);
+      if (next !== st) apply({ st: changeSettings(st, (x) => void (x.gift = next.gift)) });
+    },
+    [current, apply],
+  );
   useEffect(() => {
     setTipHost({
       account: () => sessionRef.current?.sub || null,
@@ -815,11 +824,12 @@ export function SyncProvider({ children, onErased }: { children: ReactNode; onEr
       },
       save: saveSup,
       savePat,
+      saveGift,
       resume: () => resumeRef.current(),
       say,
     });
     return () => setTipHost(null);
-  }, [callApi, saveSup, savePat, say]);
+  }, [callApi, saveSup, savePat, saveGift, say]);
   /* Apple tips that arrive on their own, and at start every tip this device knows of (a web tip just paid, a restore) */
   useEffect(() => watchAppleTips(), []);
   useEffect(() => {
@@ -835,11 +845,13 @@ export function SyncProvider({ children, onErased }: { children: ReactNode; onEr
       if (live && k) saveSup(k);
       const p = keptPat();
       if (live && p) savePat(p);
+      const g = keptGift();
+      if (live && g) saveGift(g);
     });
     return () => {
       live = false;
     };
-  }, [ready, snap.settings, saveSup, savePat]);
+  }, [ready, snap.settings, saveSup, savePat, saveGift]);
 
   const value = useMemo<SyncValue>(
     () => ({

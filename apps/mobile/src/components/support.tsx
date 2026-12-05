@@ -5,6 +5,8 @@
    the United States storefront only, Guidelines 3.1.1(a) and 3.1.3; core tipWaysFor; other storefronts, docs/launch.md). On
    Android nothing about tips shows and nothing is locked, until Google Play's rules for it are checked (docs/plan.md). */
 import {
+  giftLater,
+  GIFT_WORDS,
   extraLocked,
   isSupporter,
   PAT_WORDS,
@@ -35,6 +37,7 @@ import { track } from '@/lib/events';
 import { Platform, Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '@/components/text';
 
+import { useClaimGift } from '@/components/gift-sheet';
 import { LinkCard } from '@/components/link-card';
 import { SetRow } from '@/components/settings-ui';
 import { SHOTS_ANDROID } from '@/shots/boot';
@@ -98,6 +101,40 @@ export function TipCard() {
           }}
         />
         <Button kind="ghost" label={TIP_WORDS.no} onPress={done} />
+      </View>
+    </Card>
+  );
+}
+
+/** the free lifetime gift's card on Today, while it can be claimed (core giftAsk). One tap claims it, then its page shows the
+    celebration (components/gift-sheet.tsx). "Not today" puts it off until tomorrow. */
+export function GiftCard() {
+  const c = useTheme();
+  const { snap, tk, apply } = useStore();
+  const claim = useClaimGift();
+  useEffect(() => {
+    track('ask', { what: 'tip' });
+  }, []);
+  return (
+    <Card style={{ backgroundColor: c.sunSoft, borderColor: c.sunSoft }}>
+      <T v="small" style={{ color: c.sunText }}>
+        {GIFT_WORDS.eb}
+      </T>
+      <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
+        <Icon name="heart" size={22} color={c.sunText} />
+        <T v="label" style={{ flex: 1 }}>
+          {GIFT_WORDS.h}
+        </T>
+      </View>
+      <T v="small">{GIFT_WORDS.p}</T>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+        <Button
+          label={GIFT_WORDS.go}
+          onPress={() => {
+            if (claim()) router.push('/gift');
+          }}
+        />
+        <Button kind="ghost" label={GIFT_WORDS.no} onPress={() => apply(giftLater(snap.settings!, tk))} />
       </View>
     </Card>
   );

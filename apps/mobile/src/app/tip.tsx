@@ -7,7 +7,20 @@
    through ends in a short celebration. The payments side saves the record (Settings.sup); this page only shows it. Once
    Daybook Pattern is on sale, this route is its sheet instead, which holds the tips too (components/pattern-sheet.tsx), and
    the sheet here goes in that same change. */
-import { fmtDate, gameCompute, isSupporter, keyOfDate, patOpen, PATTERN_FROM, supPaid, supPerks, TIP_WORDS } from '@daybook/core';
+import {
+  fmtDate,
+  gameCompute,
+  giftClaimable,
+  GIFT_WORDS,
+  isSupporter,
+  keyOfDate,
+  normGift,
+  patOpen,
+  PATTERN_FROM,
+  supPaid,
+  supPerks,
+  TIP_WORDS,
+} from '@daybook/core';
 import { useEffect, useRef, useState } from 'react';
 import { count } from '@/lib/pulse';
 import { track } from '@/lib/events';
@@ -16,6 +29,7 @@ import { AccessibilityInfo, ActionSheetIOS, ActivityIndicator, StyleSheet, View 
 import { Link } from '@/components/choices';
 import { FlameMedallion } from '@/components/flame-medallion';
 import { HelpLine } from '@/components/help-line';
+import { GiftSheet } from '@/components/gift-sheet';
 import { PatternSheet } from '@/components/pattern-sheet';
 import { Dock, Finish } from '@/components/scene';
 import { closeSheet, SheetFrame } from '@/components/sheet';
@@ -31,6 +45,10 @@ export default function Tip() {
     count('tip_open');
     track('ask_tap', { what: 'tip' });
   }, []);
+  /* while the free gift can be claimed, it comes first: nobody is shown a price for what is free right now */
+  const { snap } = useStore();
+  const [tip, setTip] = useState(() => !giftClaimable(snap.settings));
+  if (!tip) return <GiftSheet onTip={() => setTip(true)} />;
   return PATTERN_FROM != null ? <PatternSheet /> : <TipSheet />;
 }
 
@@ -167,6 +185,10 @@ function TipSheet() {
           {st?.sup?.since ? (
             <T v="small" tone="muted" style={s.c}>
               A supporter since {fmtDate(keyOfDate(new Date(st.sup.since)), { month: 'long', day: 'numeric', year: 'numeric' })}.
+            </T>
+          ) : normGift(st?.gift) ? (
+            <T v="small" tone="muted" style={s.c}>
+              {GIFT_WORDS.since} {fmtDate(keyOfDate(new Date(normGift(st?.gift)!.at)), { month: 'long', day: 'numeric', year: 'numeric' })}.
             </T>
           ) : null}
         </View>

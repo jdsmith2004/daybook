@@ -20,6 +20,7 @@ import {
   awayStart,
   markOpen,
   tipAsk,
+  giftAsk,
   careLastAt,
   autoCount,
   bpsDue,
@@ -62,7 +63,7 @@ import { AccountCard } from '@/components/account';
 import { AccountNudge, AccountTop } from '@/components/account-top';
 import { SettingsButton } from '@/components/settings-button';
 import { FeedbackTop } from '@/components/feedback-top';
-import { TIP_URL, TipCard } from '@/components/support';
+import { GiftCard, TIP_URL, TipCard } from '@/components/support';
 import { HomeScreenCard } from '@/components/home-screen';
 import { MomentCard } from '@/components/moment-card';
 import { MomentLine, QuietLine } from '@/components/moment-line';
@@ -333,6 +334,8 @@ export default function Today() {
   const nudgeNow = ask ? null : accountNudge(snap.days, st, tk, !!account, quiet);
   /* the day the flame was lit in full is that moment's, so the tip waits a day too (the account card and nudge wait in core) */
   const tip = !quiet && !litToday(snap.days, st, tk) && tipAsk(snap.days, st, tk, new Date(now).getHours(), ask, TIP_URL, { now, sos: careLastAt(sos.mem) });
+  /* the free lifetime gift, while it can be claimed: it takes the tip card's place (core giftAsk), never in the hours after an SOS or a slip */
+  const gift = !quiet && !ask && giftAsk(snap.days, st, tk, { now, sos: careLastAt(sos.mem) });
   /* one quiet line under the next step: the week's goal from Sunday (today's entries are in Today so far, under it) */
   const note = standRow(snap.days, st, snap.reviews, tk, now, g.level.name, nights)?.note;
   /* the quiet lines under the next step take their room from the sky */
@@ -381,7 +384,7 @@ export default function Today() {
       {newLine ? <QuietLine eb={'New in ' + newLine.v} h="See what is new" onPress={newLine.open} /> : null}
       {/* "How long does it usually last?" (core lasts-ask.ts): a line, never a page that opens by itself (the pop-ups audit, A5),
           until it is answered; not on a day another ask is shown */}
-      {!quiet && !ask && !tip && lastsAskDue(snap.days, st, tk, { now, sos: careLastAt(sos.mem) }) && lastsAskFor(st) ? (
+      {!quiet && !ask && !tip && !gift && lastsAskDue(snap.days, st, tk, { now, sos: careLastAt(sos.mem) }) && lastsAskFor(st) ? (
         <QuietLine
           eb="One question"
           h="How long does an urge usually last?"
@@ -397,6 +400,7 @@ export default function Today() {
       <NightWinCard snap={snap} tk={tk} />
       {ask ? <AccountCard why={ask} locked={lessonsLocked(lessonPathFor(st), lessonsDone(snap.days), false, st)} /> : null}
       {tip ? <TipCard /> : null}
+      {gift ? <GiftCard /> : null}
       <HomeScreenCard />
     </>
   );

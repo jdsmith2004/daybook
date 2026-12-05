@@ -41,6 +41,7 @@
       "expo-router",
       "./plugins/night-pack",
       "./plugins/sos-mark",
+      "./plugins/android-lean",
       "expo-apple-authentication",
       [
         "expo-audio",

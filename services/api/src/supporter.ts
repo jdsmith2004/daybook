@@ -15,7 +15,11 @@
    Nothing is ever deleted because someone is not a supporter: their records stay and they can still read them. */
 import {
   ACCOUNT_RE,
+  giftBest,
+  normGift,
+  PROMO_UNTIL,
   GRANDFATHER_BEFORE,
+  type Gift,
   patActive,
   patBest,
   STRIPE_SESSION_RE,
@@ -64,20 +68,49 @@ export async function resolveSup(store: Store, user: string, username: string, p
   return g;
 }
 
-/** whether the account may sync now: a tip, an account from before tips, or Daybook Pattern while it is active */
+/** whether the account may sync now: a tip, an account from before tips, Daybook Pattern while it is active, or the free gift */
 export async function maySync(store: Store, user: string, username: string, pay: Pay, now: number): Promise<boolean> {
   if (supActive(await resolveSup(store, user, username, pay, now), now)) return true;
-  return patActive((await store.getPat(user))?.pat, now);
+  if (patActive((await store.getPat(user))?.pat, now)) return true;
+  return !!(await getGift(store, user));
+}
+
+/* ---------- the free lifetime gift (core supporter.ts, Gift) ---------- */
+
+/** where the gift is kept: one of the server's own small items, under the person's own account id */
+const GIFT = '#gift';
+/** the person's gift, or null */
+export async function getGift(store: Store, user: string): Promise<Gift | null> {
+  return normGift(await store.auxGet(user, GIFT));
+}
+/** The gift, claimed for an account. While the window is open the claim is taken as it comes (stamped no later than now). After
+    it has closed, only a gift a device claimed while it was open is taken: a phone that claimed it signed out and makes an account
+    in January keeps what it was given. That time comes from the device, so this trusts it; the cost of a false one is one
+    person's sync, which is small, and the owner's word was that a gift is for good (December 5, 2026). Never takes one away. */
+export async function claimGift(store: Store, user: string, at: unknown, now: number): Promise<Gift | null> {
+  const t = Number(at);
+  const when = Number.isFinite(t) && t > 0 ? Math.min(t, now) : now;
+  const g = normGift({ at: now < PROMO_UNTIL ? when : t });
+  const cur = await getGift(store, user);
+  if (!g) {
+    if (cur) return cur;
+    throw new PayError(409, 'The free gift ended on December 31.');
+  }
+  const best = giftBest(cur, g)!;
+  if (!cur || best.at !== cur.at) await store.auxPut(user, GIFT, best);
+  return best;
 }
 
 /** what a claim, or a look at the account, gives back: the supporter record and the Daybook Pattern record */
 export interface Held {
   sup: Supporter | null;
   pat: PatRec | null;
+  /** the free gift, on a look at the account (GET ?sup=1) */
+  gift?: Gift | null;
 }
-/** both of the person's records */
+/** all of the person's records */
 export async function heldBy(store: Store, user: string, username: string, pay: Pay, now: number): Promise<Held> {
-  return { sup: await resolveSup(store, user, username, pay, now), pat: (await store.getPat(user))?.pat ?? null };
+  return { sup: await resolveSup(store, user, username, pay, now), pat: (await store.getPat(user))?.pat ?? null, gift: await getGift(store, user) };
 }
 /** saves a Daybook Pattern record, keeping the better of it and what was there */
 async function givePat(store: Store, user: string, username: string, pat: PatRec, ref: string, pay: Pay, now: number): Promise<Held> {

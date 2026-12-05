@@ -3,7 +3,7 @@
 import type { Journal } from './journal-entries';
 import type { Talk } from './talk';
 import type { SunReview } from './sunday';
-import type { PatRec, Supporter } from './supporter';
+import type { Gift, PatRec, Supporter } from './supporter';
 
 export type DayKey = string; // 'YYYY-MM-DD', the logical day (it rolls over at settings.rollover o'clock)
 export type Clock = string; // 'HH:MM', 24-hour
@@ -279,6 +279,8 @@ export interface Settings {
   sup?: Supporter | null;
   /** Daybook Pattern on this device (supporter.ts). Optional, so older records need no change. */
   pat?: PatRec | null;
+  /** the free lifetime gift, claimed while it was offered (supporter.ts). Optional, so older records need no change. */
+  gift?: Gift | null;
   /** the last answer to "Do you like Daybook so far?", and its day (see like.ts). Only Yes ends the question. Optional. */
   likeAsk?: { a: 'yes' | 'no'; d: DayKey } | null;
   /** the day "Do you like Daybook so far?" last came (see like.ts). Optional, so older records need no change. */

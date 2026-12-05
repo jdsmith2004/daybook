@@ -1,7 +1,7 @@
 /* Supporters on the server (src/supporter.ts) through the sync handler: the sync gate, the grandfather rule, web tips
    (Stripe Checkout Sessions), Apple tips, the open door for a signed-out device, and closing an account. Stripe and Apple
    are stand-ins here (test/apple.test.ts checks the real Apple verifier); the rules around them are the real ones. */
-import { GRANDFATHER_BEFORE, type Supporter } from '@daybook/core';
+import { GRANDFATHER_BEFORE, PROMO_UNTIL, type Supporter } from '@daybook/core';
 import type { APIGatewayProxyEventV2WithJWTAuthorizer } from 'aws-lambda';
 import { beforeEach, describe, expect, it } from 'vitest';
 
@@ -323,7 +323,7 @@ describe('Daybook Pattern', () => {
   const stubApple = (jws: string, p: unknown) => (apple[jws] = p as AppleTip);
 
   it('an account with neither answers with nulls', async () => {
-    expect((await sup()).body).toEqual({ sup: null, pat: null });
+    expect((await sup()).body).toEqual({ sup: null, pat: null, gift: null });
   });
   it('monthly from Apple opens sync, and its record moves on with each renewal', async () => {
     stubApple('m1', monthly(now + 1000));
@@ -413,5 +413,43 @@ describe('Daybook Pattern', () => {
       expect((await store.getSup(A))?.sup.cents).toBe(1000);
       await expect(stripeClaim(ID1, B)).rejects.toThrow(/another Daybook account/);
     });
+  });
+});
+
+describe('the free lifetime gift', () => {
+  const claimGift = (at?: number, user = A) => call(ev('POST', { user, query: { gift: '1' }, body: at == null ? {} : { at } }));
+
+  it('claimed while the window is open, it opens sync and is kept', async () => {
+    expect((await push()).status).toBe(402);
+    const r = await claimGift(now);
+    expect(r.status).toBe(200);
+    expect(r.body.gift).toEqual({ at: now });
+    expect((await push()).status).toBe(200);
+    expect((await sup()).body.gift).toEqual({ at: now });
+  });
+  it('a claim time in the future is stamped no later than now, and a second claim never moves it later', async () => {
+    expect((await claimGift(now + 5000)).body.gift).toEqual({ at: now });
+    now += 1000;
+    expect((await claimGift(now)).body.gift).toEqual({ at: now - 1000 });
+  });
+  it('after the window, a new claim is refused, a phone that claimed in the window is taken, and a gift held stays', async () => {
+    now = PROMO_UNTIL + 1000;
+    expect((await claimGift()).status).toBe(409);
+    expect((await push()).status).toBe(402);
+    const r = await claimGift(PROMO_UNTIL - 60_000);
+    expect(r.body.gift).toEqual({ at: PROMO_UNTIL - 60_000 });
+    expect((await push()).status).toBe(200);
+    /* a bad claim later never takes it away */
+    expect((await claimGift(PROMO_UNTIL + 5)).body.gift).toEqual({ at: PROMO_UNTIL - 60_000 });
+  });
+  it('a gift and a later tip: the tip is kept as a tip, the gift stays beside it', async () => {
+    await claimGift(now);
+    sessions['cs_test_aaaaaaaaaaaa'] = cs('cs_test_aaaaaaaaaaaa', { amount_total: 1000 });
+    const r = await claimStripe('cs_test_aaaaaaaaaaaa');
+    expect(r.status).toBe(200);
+    expect(r.body.sup.cents).toBe(1000);
+    const held = (await sup()).body;
+    expect(held.sup.src).toBe('stripe');
+    expect(held.gift).toEqual({ at: now });
   });
 });

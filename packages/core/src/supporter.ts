@@ -149,13 +149,66 @@ export function keepPat<T extends Settings | null>(st: T, pat: PatRec | null | u
   return { ...st, pat: best };
 }
 
+/* ---------- the free lifetime gift (the owner, December 5, 2026) ---------- */
+
+/** The gift: for a limited time, anyone can claim the supporter upgrade for free, for good, with one tap (no account, no code,
+    no payment). It is not a payment, so it is kept apart from tips (Settings.gift, not Settings.sup): it never counts toward
+    lifetime (tipLifetime), a tip made later is kept as a tip, and the tip asks stop once it is held (isSupporter). Claims are
+    taken only while the window is open; a gift claimed in it is kept forever after, through every sync and backup (keepGift). */
+export interface Gift {
+  /** when it was claimed, ms */
+  at: number;
+}
+/** the end of the window, ms: the end of December 31, 2026, in Chicago (CST, UTC-6) */
+export const PROMO_UNTIL = Date.parse('2027-01-01T06:00:00Z');
+/** the last day of the window, in words, for the card and the store text */
+export const PROMO_LAST = 'December 31';
+
+/** a gift record from somewhere else, cleaned; null when it is not one, or was not claimed while the window was open */
+export function normGift(x: unknown): Gift | null {
+  if (!x || typeof x !== 'object') return null;
+  const at = Number((x as Record<string, unknown>).at);
+  if (!Number.isFinite(at) || at <= 0 || at >= PROMO_UNTIL) return null;
+  return { at };
+}
+/** whether the window for claiming is open now */
+export const promoOpen = (now = Date.now(), until = PROMO_UNTIL): boolean => now < until;
+/** whether a gift is held: claimed while the window was open, kept for good */
+export const giftHeld = (st: Pick<Settings, 'gift'> | null | undefined): boolean => !!normGift(st?.gift);
+/** the better of two gifts: the earlier claim (both mean the same; the earlier is the one that was really first) */
+export function giftBest(a: Gift | null | undefined, b: Gift | null | undefined): Gift | null {
+  const x = normGift(a);
+  const y = normGift(b);
+  if (!x) return y;
+  if (!y) return x;
+  return y.at < x.at ? y : x;
+}
+/** the settings with the better of their own gift and `gift`, the same object when that is what they had, as keepSup does */
+export function keepGift<T extends Settings | null>(st: T, gift: Gift | null | undefined): T {
+  if (!st) return st;
+  const mine = normGift(st.gift);
+  const best = giftBest(mine, gift);
+  if (!best || (mine && best.at === mine.at)) return st;
+  return { ...st, gift: best };
+}
+/** whether the gift can be claimed now: the window is open, and the person is not a supporter or a gift holder already */
+export const giftClaimable = (st: Holds, now = Date.now(), until = PROMO_UNTIL): boolean => promoOpen(now, until) && !!st && !isSupporter(st, now);
+/** the gift, claimed: the settings with it, or the same object when it cannot be claimed now */
+export function claimGift<T extends Settings>(st: T, now = Date.now()): T {
+  if (!giftClaimable(st, now)) return st;
+  return { ...st, gift: { at: now } };
+}
+
 /** what a person holds, on their settings or as records just found */
-type Holds = Pick<Settings, 'sup' | 'pat'> | null | undefined;
+type Holds = Pick<Settings, 'sup' | 'pat' | 'gift'> | null | undefined;
 
 /** whether the whole pattern is open: the monthly plan while it is active, a tip of LIFETIME_USD or more, or a tip from before it
     went on sale, for good. On sale or not, a grandfathered account has only sync. */
 export const patOpen = (st: Holds, now = Date.now(), from: number | null = PATTERN_FROM): boolean => {
   if (patActive(st?.pat, now)) return true;
+  /* the gift opens what a tip opened on the day it was claimed, for good, like a tip from before Daybook Pattern went on sale */
+  const g = normGift(st?.gift);
+  if (g && (from == null || g.at < from)) return true;
   if (!supPaid(st?.sup, now)) return false;
   const s = normSup(st?.sup)!;
   return from == null || s.since < from || tipLifetime(s);
@@ -169,9 +222,9 @@ export const patMonthOpen = (st: Holds, monthEnd: number, now = Date.now(), from
   return !!p && monthEnd <= p.until;
 };
 
-/** whether the person on this device is a supporter now: a tip or Daybook Pattern, not a grandfathered account (which keeps
-    sync only, and is still asked, and thanked, like anyone who has not tipped) */
-export const isSupporter = (st: Holds, now = Date.now()): boolean => supPaid(st?.sup, now) || patActive(st?.pat, now);
+/** whether the person on this device is a supporter now: a tip, Daybook Pattern or the free gift, not a grandfathered account
+    (which keeps sync only, and is still asked, and thanked, like anyone who has not tipped) */
+export const isSupporter = (st: Holds, now = Date.now()): boolean => supPaid(st?.sup, now) || patActive(st?.pat, now) || giftHeld(st);
 
 /** whether an extra is open. Sync and the looks open with support, and sync also for an account from before tips. The
     deeper pattern opens with patOpen, which is the same as support until Daybook Pattern is on sale. */

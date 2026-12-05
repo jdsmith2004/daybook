@@ -2,7 +2,7 @@
 import { isKey, mergeOpts, normDay } from './legacy/core.js';
 import { normSettingsLoaded as normSettings } from './settings-norm';
 import { isJnId, normJEntry, type JEntry, type Journal } from './journal-entries';
-import { keepPat, keepSup } from './supporter';
+import { keepGift, keepPat, keepSup } from './supporter';
 import { normSun } from './sunday';
 import { joinOwn } from './saved-answers';
 import type { Day, DayKey, Days, Review, Reviews, Settings, Snapshot } from './types';
@@ -114,7 +114,7 @@ export function keepEarned(win: Settings, lose: Settings): Settings {
   /* a written answer (saved-answers.ts) is never lost to the other copy: both sides' are kept */
   const own = joinOwn(out.own, lose.own);
   if (own) out.own = own;
-  return keepPat(keepSup(out, lose.sup), lose.pat);
+  return keepGift(keepPat(keepSup(out, lose.sup), lose.pat), lose.gift);
 }
 
 /** restores a backup on top of what is here, the way the legacy app does: the backup's days and reviews replace the same days

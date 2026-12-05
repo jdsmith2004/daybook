@@ -58,7 +58,7 @@ import {
   setHear,
   sparkUsedBy,
 } from './friends';
-import { claimApple, claimStripe, heldBy, maySync, PayError, type Held, type Pay } from './supporter';
+import { claimApple, claimGift, claimStripe, heldBy, maySync, PayError, type Held, type Pay } from './supporter';
 
 export const PAGE = 500;
 export const MAX_PUSH = 200;
@@ -206,7 +206,7 @@ function claimBody(event: APIGatewayProxyEventV2WithJWTAuthorizer): Record<strin
     return null;
   }
 }
-async function paid(f: () => Promise<Held>): Promise<Res> {
+async function paid(f: () => Promise<Held | { gift: unknown }>): Promise<Res> {
   try {
     return json(200, await f());
   } catch (e) {
@@ -310,6 +310,12 @@ export function makeHandler(
     if (method === 'GET' && q.erased === '1') return json(200, await store.erased(user, clock()));
 
     if (method === 'GET' && q.sup === '1') return json(200, await heldBy(store, user, username, pay, clock()));
+
+    /* the free lifetime gift (supporter.ts claimGift): no payment, so nothing to check but the time */
+    if (method === 'POST' && q.gift === '1') {
+      const b = claimBody(event) || {};
+      return paid(async () => ({ gift: await claimGift(store, user, b.at, clock()) }));
+    }
 
     if (method === 'POST' && (q.claim === 'stripe' || q.claim === 'apple')) {
       const b = claimBody(event);

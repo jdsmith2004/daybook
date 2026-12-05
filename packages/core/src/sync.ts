@@ -16,7 +16,7 @@ import { cleanGone, keepEarned, normRecord, parseId, toRecords, type RecordId, t
 import { isKey } from './legacy/core.js';
 import type { JEntry } from './journal-entries';
 import { goneMark } from './mutate';
-import { keepPat, keepSup } from './supporter';
+import { keepGift, keepPat, keepSup } from './supporter';
 import type { Day, Settings, Snapshot } from './types';
 
 /** the records this device changed and has not sent yet: id -> the change time it had */
@@ -423,7 +423,8 @@ export function mergeRemote(
     if (here == null && !r.data) continue; /* a deletion of something this device never had */
     /* settings from the account keep the supporter record this device has, if it is the better one (a tip is never lost
        to an older copy of the settings) */
-    if (p.kind === 'settings') snap.settings = r.data ? keepPat(keepSup(r.data as Settings, snap.settings?.sup), snap.settings?.pat) : null;
+    if (p.kind === 'settings')
+      snap.settings = r.data ? keepGift(keepPat(keepSup(r.data as Settings, snap.settings?.sup), snap.settings?.pat), snap.settings?.gift) : null;
     else if (p.kind === 'days') {
       if (r.data) {
         /* a copy from an older app version may have dropped what it cannot see: kept from this device's copy, and the

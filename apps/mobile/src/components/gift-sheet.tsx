@@ -3,7 +3,7 @@
    account, no code: one tap claims it on this device, and it is sent to the account when there is one (lib/tip.ts). Once it is
    claimed, the same celebration a tip gets, and the asks for a tip stop for good. Opened by the card on Today (which claims it
    first), and by the tip sheet while the gift can be claimed, since nobody should pay for what is free right now. */
-import { changeSettings, gameCompute, giftClaimable, giftHeld, GIFT_WORDS, normGift, supPerks, type Settings } from '@daybook/core';
+import { changeSettings, gameCompute, giftClaimable, giftHeld, GIFT_WORDS, normGift, PROMO_UNTIL, supPerks, type Settings } from '@daybook/core';
 import { useRef, useState } from 'react';
 import { AccessibilityInfo, StyleSheet, View } from 'react-native';
 
@@ -58,10 +58,11 @@ export function GiftSheet({ onTip }: { onTip?: () => void }) {
       </SheetFrame>
     );
 
-  /* the window has closed (or this person already supports Daybook): said plainly */
+  /* not claimable: "ended" only once it has (a supporter already, or a phone whose clock is before the gift began, is told
+     nothing untrue) */
   if (!st || !giftClaimable(st))
     return (
-      <SheetFrame title={GIFT_WORDS.title} sub={GIFT_WORDS.late}>
+      <SheetFrame title={GIFT_WORDS.title} sub={Date.now() >= PROMO_UNTIL ? GIFT_WORDS.late : undefined}>
         <View style={s.mid}>
           <FlameMedallion level={level} size={150} />
         </View>

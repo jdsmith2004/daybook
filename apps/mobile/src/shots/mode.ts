@@ -43,7 +43,9 @@ if (typeof window !== 'undefined') {
   /* only a date sets the clock: ?at= is also a screen's own word (a lesson's ?at=practiced or ?at=all), and a clock
      that is not a number froze the page */
   const asked = new RealDate(q.get('at') || '').getTime();
-  const at = Number.isFinite(asked) ? asked : new RealDate(DEMO.at).getTime();
+  /* ?demo=gift: the free lifetime gift (core supporter.ts), which is offered only from December 5 to December 31, 2026, so the
+     clock starts on December 6 instead (the demo person is not graduated yet then). Every other demo keeps DEMO.at. */
+  const at = Number.isFinite(asked) ? asked : new RealDate(q.get('demo') === 'gift' ? '2026-12-06T12:00:00-06:00' : DEMO.at).getTime();
   /* What is new counts as seen (a version past any real one), so no update page opens over the screen being shown */
   const demo = demoStorage(at, theme);
   /* ?faith=lds (or christian, or plain): the demo person said faith plays a big part, in that voice, so It is written shows in SOS */

@@ -490,6 +490,14 @@ builds on Expo, then sends the build to Google Play as a **draft on the internal
 public until you roll it out in the Play Console. The package name is `com.jdsmith2004.daybook` (in `apps/mobile/app.json`),
 the same as on iPhone, and like the bundle ID it can never change once the first build is uploaded.
 
+**Build on this Mac.** Cloud Android builds ran out of memory twice on December 4, 2026, so build locally with
+`scripts/android-local.sh` (it writes `~/daybook-android.aab`; give a path to put it elsewhere). It uses none of the 15
+EAS builds, though it does take the next versionCode from Expo. It needs `brew install openjdk@17`, the Android SDK in
+`/opt/homebrew/share/android-commandlinetools` and `npx eas-cli login` once. It trusts the certificates in the Mac's
+keychain, retries downloads the network refuses (403 or timeout) where Gradle stopped, and deletes the signing key when it
+ends. If the log stops moving for five minutes with Java idle, stop it and run it again. Then upload the `.aab` by hand:
+Play Console, Testing, Internal testing, Create new release.
+
 **Rules that change: check them before relying on them.** Two of Google's rules shape this plan, and both have changed
 before. Read the current wording first:
 

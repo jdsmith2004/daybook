@@ -148,7 +148,26 @@ fix-only build can leave it out. The store's What's New box (step 6) says the sa
   `accountability` for Friends in place of `reset,days`).
 - **Promotional text:** New: Friends, in beta. Add a friend with a code and keep each other going. Free, with no ads and nothing
   sold. A slip is data, not a reset.
-- **What's New in This Version** (1.3.5):
+- **What's New in This Version** (1.3.6, December 4, 2026; main after f79859c0, the commit 1.3.5 was built from):
+
+  > Today is calmer: fewer pop-ups, and the same order every day, hard day or not. Its lower half is redrawn, with who you are
+  > becoming set in the light of your flame, a short line of your day, and one card for the whole evening.
+  >
+  > When a lesson's deed asks for words, there is a place to write them, saved straight into your journal. Every lesson asks
+  > how long you have, and the lesson on where your phone sleeps has "I already do this".
+  >
+  > Listen plays a whole lesson, card to card, in the same calm voice.
+  >
+  > Also: coming back after a few days away is one light welcome and straight into today's lesson, and a winter look for the
+  > icon.
+
+  For 1.3.6 in App Store Connect: the version number, this What's New, the build, and **the privacy label**: the account key on
+  events (since November 17, 2026; see the privacy label notes below) makes Identifiers, Device ID and Diagnostics, Other
+  Diagnostic Data linked **Yes** before it goes to review (Product Interaction is already Yes; Tracking stays No). The name,
+  subtitle, keywords, description, promotional text, screenshots and review notes stay as they were for 1.3.5. Checked for porn,
+  pornography, pornfree, NoFap, sex, nude, xxx, explicit, adult and erotic: none.
+
+- **What's New** for 1.3.5:
 
   > SOS breathes with you through a new living figure, with four patterns to pick from, and it puts the tools that help most
   > first. Self Talk is new, and Squeeze is rebuilt.

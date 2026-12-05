@@ -25,6 +25,28 @@ export interface NewItem {
     live before it, so it leads with what 1.3.0 changed (the owner, November 2, 2026). */
 export const WHATS_NEW: { v: string; items: NewItem[] }[] = [
   {
+    /* 1.3.6 (December 4, 2026): a calmer Today with its lower half redrawn, a lesson's deed written into the journal, and Listen
+       playing on from card to card. Also in it: Welcome back as a light card, the length ask on every lesson, "I already do this" */
+    v: '1.3.6',
+    items: [
+      {
+        t: 'A calmer Today',
+        line: 'Fewer pop-ups and the same order every day. Who you are becoming now sits in the light of your flame.',
+        art: 'flame',
+      },
+      {
+        t: 'Write your deed',
+        line: 'When a lesson asks for words, write them under the deed. They are saved straight into your journal.',
+        art: 'plan',
+      },
+      {
+        t: 'Listen to a whole lesson',
+        line: 'Listen now plays on from card to card in the same calm voice, so you can put the phone down and hear it all.',
+        art: 'flame',
+      },
+    ],
+  },
+  {
     /* 1.3.5 (November 15, 2026): the new breathing in SOS, Friends (beta), and the flame waking up */
     v: '1.3.5',
     items: [

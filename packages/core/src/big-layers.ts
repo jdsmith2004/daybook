@@ -37,7 +37,10 @@ export function bigLayers(level: number, noLand?: boolean): BigLayers | null {
     fine(
       (noLand ? x.replace(/<path d="M-2 [^"]*V122H-2Z" fill="#[0-9A-Fa-f]{6}"\/>|<rect x="-2"[^>]*\/>|<ellipse cx="60" cy="108"[^>]*\/>/g, '') : x)
         .replace(/<rect x="0" y="0" width="120" height="120" fill="url\(#em\w+sk\)"\/>/, '')
-        .replace(/<circle cx="[\d.]+" cy="[\d.]+" r="[\d.]+" fill="#fff" opacity="[\d.]+"\/>/g, ''),
+        .replace(/<circle cx="[\d.]+" cy="[\d.]+" r="[\d.]+" fill="#fff" opacity="[\d.]+"\/>/g, '')
+        /* the sky's haze: a full-width tint (Sunrise's pink band) that belongs to the picture's own sky. On Today's own sky, which follows the hour,
+           it is a lighter rectangle with a hard top edge (the owner, December 5, 2026: "glitch on screen top") */
+        .replace(/<rect x="-2" y="\d+" width="124" height="\d+" fill="#FF8FA8" opacity="[\d.]+"\/>/g, ''),
     );
   /* the spark's thin rays, its ring and the little flame beside it are drawn for a small picture: this close they read as stray bars and a glitch,
      so the big flame goes without them (the owner, October 30, 2026) */

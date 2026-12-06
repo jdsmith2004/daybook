@@ -1,6 +1,6 @@
 /* The nights, one mark each, drawn the same way on the hero, Days and Sunday (core away.ts nightMarks; the true record,
    truth.ts): a free night is filled with the warm light of a run, a slip is the calm violet a slip has on Days (never amber
-   beside the orange of a free night), and a night nobody told Daybook about is hollow and dashed: there, and counted as nothing.
+   beside the orange of a free night), and a night nobody told Daybook about is hollow: there, and counted as nothing.
    A night still to come, or before the record started, is a faint ring. */
 import type { NightMark } from '@daybook/core';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -88,7 +88,7 @@ function KeyWord({ m, color }: { m: NightMark; color: string }) {
 
 const s = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center' },
-  untold: { borderWidth: 1.5, borderStyle: 'dashed', backgroundColor: 'transparent' },
+  untold: { borderWidth: 1.5, backgroundColor: 'transparent' },
   none: { borderWidth: 1, opacity: 0.3, backgroundColor: 'transparent' },
   key: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 16, rowGap: 6 },
   keyItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },

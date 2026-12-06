@@ -13,6 +13,14 @@ describe('bigLayers', () => {
     expect(rising.dx).toBe(0);
     expect(rising.dy).toBe(0);
   });
+  it('leaves no full-width haze of the picture’s own sky, which is a hard-edged lighter band on the hour’s sky (Sunrise, December 5, 2026)', () => {
+    for (let level = 1; level <= 60; level++) {
+      const b = bigLayers(level);
+      if (!b) continue;
+      for (const layer of [b.layers.back, b.layers.side, b.layers.front])
+        expect(layer).not.toMatch(/<rect x="-2" y="\d+" width="124" height="\d+" fill="#FF8FA8"/);
+    }
+  });
   it('on a sky that is not its own, stands the figure in the middle without the drawing’s hills', () => {
     for (const level of [1, 7, 13, LAUNCH_LEVEL, 45]) {
       const b = bigLayers(level, true)!;

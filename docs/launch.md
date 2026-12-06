@@ -364,6 +364,68 @@ pattern, yours for good. No payment, no catch.` (Nothing in it names a former pr
   version page's **In-App Purchases** section before submitting. They need the Paid Apps Agreement to be active
   (Business: agreement, bank and tax all done).
 
+## 6b. Store page rework (drafted December 5, 2026; NOT live, nothing in App Store Connect changed)
+
+Why: about 0 downloads in a week. With no ratings and no porn words, the page barely ranks in search, and it has to convert the few who land. This is a draft for the owner's yes. Every word below is clean of porn, pornography, pornfree, NoFap and sex.
+
+### What the competitors' listings use (App Store, US, read December 5, 2026)
+
+| App                                  | Title                            | Subtitle                                                             | Ratings |
+| ------------------------------------ | -------------------------------- | -------------------------------------------------------------------- | ------- |
+| Brainbuddy                           | Brainbuddy: Quit PMO             | Site Blocker Addiction Tracker                                       | 26,092  |
+| Fortify                              | Fortify - Find Freedom           | Overcome Sexual Compulsivity                                         | 3,211   |
+| Relay                                | Relay: Quit Lust & Addiction     | #1 Trusted by Therapists (also shows "Stay safe from adult content") | 3,595   |
+| Unchaind (not asked for, same space) | Unchaind: Overcome Lust          | n/a                                                                  | 53,455  |
+| Quittr                               | not found by name in a US search | n/a                                                                  | n/a     |
+
+The hidden keyword field cannot be read from outside. What the visible fields show: **quit, addiction, recovery, tracker, blocker, freedom, lust, therapist, accountability**. They name PMO, lust and sexual words in the title and survive, but Daybook was rejected once under Guideline 1.1 with an Extended Review warning, so Daybook stays clean; that is the rule here, not what others get away with.
+
+### Apple's guidelines on "lust" and "addiction"
+
+Neither word is named in the App Review Guidelines (read December 5, 2026). The rules that decide it: **1.1** (offensive or upsetting content), **1.1.4** (overtly sexual material), **2.3.7** (keywords must describe the app accurately; no trademarks, other apps' names, pricing or irrelevant phrases; Apple may change keywords at any time) and **2.3.8** (metadata appropriate for all audiences, as if 4+). So:
+
+- **"lust": do not use.** It is the word Apple's reviewer reads as sexual metadata (2.3.8), and it is what 1.3.3 was flagged near. Other apps use it; the risk is Daybook's alone.
+- **"addiction": use only in the hidden keyword field, never in the title or subtitle.** It is a health term and common in titles (Relay, Brainbuddy's subtitle), but it is the one word in the draft I am less than sure of. If the owner wants zero risk, swap it for `dependence`.
+
+### 1. Title, subtitle, keywords
+
+- **Title (27/30):** `Daybook: Quit Habit & Urges`
+  It was `Daybook: Master Yourself`, which holds no word anyone searches. "Quit habit" and "urges" are the two phrases in the listing's own words; they rank for the title, the heaviest field.
+- **Subtitle (30/30):** `Private self control, no shame`
+  Replaces `Quit a habit. Become free.` (that line moves into the description's first line, if it is not there already). It carries "private", "self control" and the no-shame promise, which is what the page converts on.
+- **Keywords (97/100):** `relapse,recovery,craving,clean,sobriety,dopamine,detox,reboot,accountability,addiction,sos,streak`
+  - No word repeats the title or subtitle (daybook, quit, habit, urges, private, self, control, no, shame): checked.
+  - Dropped from the old field because the title now holds them or they were weak: `urges`, `surfing`, `tracker`, `gambling`. `gambling` goes because it points at the wrong people; put it back if the owner wants that reach.
+  - `reboot` and `dopamine,detox` are words people search for this change; none is explicit.
+  - Apple matches singular and plural, so `craving` covers cravings. Do not add spaces or other apps' names.
+- **Spanish (Mexico) locale:** leave as is (`Willpower for hard nights`, its 98-letter keywords). It is the US storefront's second keyword field, so no word there repeats the English one (`control` appears there: delete it, `self control` is now in the English subtitle).
+- **Not changed:** category, description, URLs, age rating, review notes. The first line of the description should lead with the same promise (private, no shame); that wording is for the owner to approve when the description is next touched.
+- Checked for porn, pornography, pornfree, NoFap, sex, nude, xxx, explicit, adult, erotic, lust: none.
+- **Cost of changing the title and subtitle:** they only change with a new version (1.3.7), so they ride the same review. A title change resets nothing on ratings. Keep the Marketing URL empty.
+
+### 2. Promotional text for the gift (ready, NOT live)
+
+Changes without a review. Put it live only after 1.3.7 is in the store and the Claim card is in the app; before that, 1.3.6 users would be told about something they cannot see.
+
+- **Gift line (155/170):** `A gift until December 31: become a lifetime supporter for free. Sync, a safe copy of your log and your whole pattern, yours for good. No payment, no catch.`
+  Names no former price (Daybook Pattern has never been on sale). Same line as the 1.3.7 entry in step 6.
+- **From January 1, 2027, line (127/170):** `New: Friends, in beta. Add a friend with a code. Free, no ads, nothing sold. A slip is data, not a reset.`
+  Put it back on January 1.
+
+### 3. The first three screenshots
+
+All three are the flame, big, at one scale across the set so the strip reads as one growing thing (CLAUDE.md: the flame is never a thumbnail). One plain headline each, in the top third, no caption under it, night colors, no device frame clutter. No screenshot shows a log, a count, a word from the banned list or any real person.
+
+1. **Headline: `Hard night? Start here.`** The SOS screen with the flame small and steady, breathing; the one tap that starts it. Promise: help in the first tap, no account.
+2. **Headline: `A slip is data, not the end.`** The same flame after a hard day, dimmer but still lit, with the comeback line under it. This is the no-shame screen and the one that sets Daybook apart from apps that wipe a streak to zero.
+3. **Headline: `Stays on your phone.`** The flame at its biggest next to a calm Today, with one small line: "No account needed. Your log never leaves your phone unless you choose." That is true: the log stays on the device until the person makes an account, and the app never sends words, journal or notes (privacy page). It speaks to the leak of other apps' users' records without naming any app, and without a promise Daybook cannot keep (it does not say "no data", because the stat events and account sync exist).
+
+Notes: the first slide is what shows in search results, so slide 1 carries the strongest promise. Slides 4 on stay as they are (lessons, friends, flame forms). Every picture is checked by eye for the banned words before upload, and the pictures go in both the 6.9 and 6.3 slots (`ios69`, `ios63`).
+
+### What waits for the owner
+
+Yes or no on: the title, the subtitle, the keywords (and `addiction` or `dependence`), the three headlines. After a yes, the title, subtitle and keywords go in App Store Connect with 1.3.7 and its review; the promotional text goes live after 1.3.7 is released. Nothing has been changed in App Store Connect.
+
 ## 7. Submit for review (you, or Claude in Chrome with you watching, about 20 minutes)
 
 Do this only after the TestFlight walk on your phone (step 5) looks right. Claude in Chrome may fill in and press

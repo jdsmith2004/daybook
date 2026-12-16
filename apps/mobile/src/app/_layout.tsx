@@ -52,6 +52,7 @@ import { Oops } from '@/components/oops';
 import { Toast } from '@/components/toast';
 import '@/lib/lesson-text';
 import { useWatchOpens } from '@/lib/day-open';
+import { fetchPromo } from '@/lib/promo';
 import { forgetDrafts } from '@/lib/drafts';
 import { useFlameWidget } from '@/lib/flame-widget';
 import { keepRootState, SHEETS, type NavState } from '@/lib/nav';
@@ -316,6 +317,12 @@ function Shell() {
   useTrackScreens(usePathname());
   /* the day's first open, for "How are you feeling today?" on Today (lib/day-open.ts) */
   useWatchOpens(ready, snap.settings?.rollover ?? 4, !!snap.settings);
+  /* the free gift's window, from the server each time the app opens (lib/promo.ts): its date is never in the build */
+  useEffect(() => {
+    fetchPromo();
+    const sub = AppState.addEventListener('change', (a) => a === 'active' && fetchPromo());
+    return () => sub.remove();
+  }, []);
   const [fonts, fontError] = useFonts({
     Fredoka_600SemiBold,
     Fredoka_700Bold,

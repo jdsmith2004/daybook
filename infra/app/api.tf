@@ -27,12 +27,15 @@ resource "aws_lambda_function" "sync" {
       STRIPE_KEY_PARAM = "/daybook/stripe-key"
       # Sign in with Apple (services/api apple-sign-in.ts): off until apple_sign_in. None of these is secret; the key (.p8)
       # is read from the parameter, which only the owner writes
-      CLIENT_ID                           = var.apple_sign_in ? aws_cognito_user_pool_client.app.id : ""
-      APPLE_BUNDLE_ID                     = var.apple_sign_in ? var.apple_bundle_id : ""
-      APPLE_SERVICES_ID                   = var.apple_sign_in ? var.apple_services_id : ""
-      APPLE_TEAM_ID                       = var.apple_team_id
-      APPLE_KEY_ID                        = var.apple_key_id
-      APPLE_KEY_PARAM                     = "/daybook/apple-key"
+      CLIENT_ID         = var.apple_sign_in ? aws_cognito_user_pool_client.app.id : ""
+      APPLE_BUNDLE_ID   = var.apple_sign_in ? var.apple_bundle_id : ""
+      APPLE_SERVICES_ID = var.apple_sign_in ? var.apple_services_id : ""
+      APPLE_TEAM_ID     = var.apple_team_id
+      APPLE_KEY_ID      = var.apple_key_id
+      APPLE_KEY_PARAM   = "/daybook/apple-key"
+      # the free gift's end (services/api promo.ts). Moved by the Free gift workflow (promo.yml) without a code change;
+      # a Deploy reads the live value back first (deploy.yml), so it never puts the old one back
+      PROMO_UNTIL                         = var.promo_until
       NODE_OPTIONS                        = "--enable-source-maps"
       AWS_NODEJS_CONNECTION_REUSE_ENABLED = "1"
     }
@@ -95,6 +98,21 @@ resource "aws_apigatewayv2_route" "claim_open" {
   target    = "integrations/${aws_apigatewayv2_integration.sync.id}"
 }
 
+/* the third open door: the free gift's window (services/api/src/promo.ts), the same answer for everyone; it reads nothing */
+resource "aws_apigatewayv2_route" "promo_open" {
+  api_id    = aws_apigatewayv2_api.api.id
+  route_key = "GET /sync/promo"
+  target    = "integrations/${aws_apigatewayv2_integration.sync.id}"
+}
+
+resource "aws_lambda_permission" "api_promo" {
+  statement_id  = "api-gateway-promo"
+  action        = "lambda:InvokeFunction"
+  function_name = aws_lambda_function.sync.function_name
+  principal     = "apigateway.amazonaws.com"
+  source_arn    = "${aws_apigatewayv2_api.api.execution_arn}/*/GET/sync/promo"
+}
+
 /* the second open door: Sign in with Apple (services/api/src/apple-sign-in.ts). Apple's signed token is the only proof;
    the function never reads a sign-in on it */
 resource "aws_apigatewayv2_route" "apple_open" {
@@ -139,6 +157,12 @@ resource "aws_apigatewayv2_stage" "default" {
     throttling_burst_limit = 10
     throttling_rate_limit  = 5
   }
+  # the gift's window: each phone asks when the app opens
+  route_settings {
+    route_key              = "GET /sync/promo"
+    throttling_burst_limit = 50
+    throttling_rate_limit  = 20
+  }
   # Sign in with Apple's door: a person signs in now and then
   dynamic "route_settings" {
     for_each = var.apple_sign_in ? ["POST /sync/apple"] : []
@@ -148,7 +172,7 @@ resource "aws_apigatewayv2_stage" "default" {
       throttling_rate_limit  = 5
     }
   }
-  depends_on = [aws_apigatewayv2_route.pulse_open, aws_apigatewayv2_route.events, aws_apigatewayv2_route.claim_open, aws_apigatewayv2_route.apple_open]
+  depends_on = [aws_apigatewayv2_route.pulse_open, aws_apigatewayv2_route.events, aws_apigatewayv2_route.claim_open, aws_apigatewayv2_route.promo_open, aws_apigatewayv2_route.apple_open]
 }
 
 resource "aws_lambda_permission" "api" {

@@ -3,7 +3,7 @@
    account, no code: one tap claims it on this device, and it is sent to the account when there is one (lib/tip.ts). Once it is
    claimed, the same celebration a tip gets, and the asks for a tip stop for good. Opened by the card on Today (which claims it
    first), and by the tip sheet while the gift can be claimed, since nobody should pay for what is free right now. */
-import { changeSettings, gameCompute, giftClaimable, giftHeld, GIFT_WORDS, normGift, PROMO_UNTIL, supPerks, type Settings } from '@daybook/core';
+import { changeSettings, gameCompute, giftClaimable, giftHeld, giftLine, GIFT_WORDS, normGift, promoEnded, supPerks, type Settings } from '@daybook/core';
 import { useRef, useState } from 'react';
 import { AccessibilityInfo, StyleSheet, View } from 'react-native';
 
@@ -13,6 +13,7 @@ import { Dock, Finish } from '@/components/scene';
 import { closeSheet, SheetFrame } from '@/components/sheet';
 import { Perks } from '@/components/tip-parts';
 import { Button, T } from '@/components/ui';
+import { usePromo } from '@/lib/promo';
 import { buzz } from '@/lib/feel';
 import { count } from '@/lib/pulse';
 import { useStore } from '@/lib/store';
@@ -39,6 +40,8 @@ export function useClaimGift(): () => boolean {
 }
 
 export function GiftSheet({ onTip }: { onTip?: () => void }) {
+  /* the gift's window comes from the server (lib/promo.ts): draw again when its answer does */
+  usePromo();
   const { snap, tk } = useStore();
   const st = snap.settings;
   const claim = useClaimGift();
@@ -62,7 +65,7 @@ export function GiftSheet({ onTip }: { onTip?: () => void }) {
      nothing untrue) */
   if (!st || !giftClaimable(st))
     return (
-      <SheetFrame title={GIFT_WORDS.title} sub={Date.now() >= PROMO_UNTIL ? GIFT_WORDS.late : undefined}>
+      <SheetFrame title={GIFT_WORDS.title} sub={promoEnded() ? GIFT_WORDS.late : undefined}>
         <View style={s.mid}>
           <FlameMedallion level={level} size={150} />
         </View>
@@ -73,7 +76,7 @@ export function GiftSheet({ onTip }: { onTip?: () => void }) {
     );
 
   return (
-    <SheetFrame title={GIFT_WORDS.title} sub={GIFT_WORDS.line}>
+    <SheetFrame title={GIFT_WORDS.title} sub={giftLine()}>
       <View style={s.mid}>
         <FlameMedallion level={level} size={150} />
         <Perks list={supPerks()} />

@@ -7,6 +7,7 @@
 import {
   giftLater,
   GIFT_WORDS,
+  giftEb,
   extraLocked,
   isSupporter,
   PAT_WORDS,
@@ -31,6 +32,7 @@ import {
 } from '@daybook/core';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
+import { usePromo } from '@/lib/promo';
 import { buzz } from '@/lib/feel';
 import { countOnce } from '@/lib/pulse';
 import { track } from '@/lib/events';
@@ -109,6 +111,8 @@ export function TipCard() {
 /** the free lifetime gift's card on Today, while it can be claimed (core giftAsk). One tap claims it, then its page shows the
     celebration (components/gift-sheet.tsx). "Not today" puts it off until tomorrow. */
 export function GiftCard() {
+  /* the gift's window comes from the server (lib/promo.ts): draw again when its answer does */
+  usePromo();
   const c = useTheme();
   const { snap, tk, apply } = useStore();
   const claim = useClaimGift();
@@ -118,7 +122,7 @@ export function GiftCard() {
   return (
     <Card style={{ backgroundColor: c.sunSoft, borderColor: c.sunSoft }}>
       <T v="small" style={{ color: c.sunText }}>
-        {GIFT_WORDS.eb}
+        {giftEb()}
       </T>
       <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
         <Icon name="heart" size={22} color={c.sunText} />

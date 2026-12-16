@@ -6,6 +6,7 @@
    - nothing leaves the page: any request to another site fails, so sync and the account never reach a server;
    - motion is reduced, so every shot is taken with things already settled; a page opened with ?motion=1 keeps full motion,
      for a recording that shows the app moving (the breathing sun, the entrances). */
+import { PROMO_FIRST } from '@daybook/core';
 import { AccessibilityInfo } from 'react-native';
 
 import { DEMO } from './config';
@@ -59,7 +60,18 @@ if (typeof window !== 'undefined') {
   /* ?seen=1.3.5 instead: What's new was already seen on an earlier open, to walk what comes on the next one */
   const seenQ = q.get('seen');
   const seen = seenQ && /^\d+\.\d+\.\d+$/.test(seenQ) ? seenQ : q.get('demo') === 'update' ? '1.3.4' : '99.0.0';
-  Object.defineProperty(window, 'localStorage', { value: new Mem({ ...demo, 'daybook.seenVersion': seen }), configurable: true });
+  /* the free gift's window, as the server would answer it (lib/promo.ts): the first one, ending December 31, 2026. ?promo=off is a
+     phone that never heard an answer (no card), and ?promo=ended one whose last answer has ended (an hour before the demo moment) */
+  const promoQ = q.get('promo');
+  const promo: Record<string, string> =
+    promoQ === 'off'
+      ? {}
+      : {
+          'daybook.promo': JSON.stringify(
+            promoQ === 'ended' ? { until: at - 3600_000, last: new RealDate(at - 3600_000 - 6 * 3600_000).toISOString().slice(0, 10) } : PROMO_FIRST,
+          ),
+        };
+  Object.defineProperty(window, 'localStorage', { value: new Mem({ ...demo, ...promo, 'daybook.seenVersion': seen }), configurable: true });
   Object.defineProperty(window, 'sessionStorage', { value: new Mem({}), configurable: true });
 
   /* the clock: the demo moment, moving on from there as the page runs (so animations and timers still work) */

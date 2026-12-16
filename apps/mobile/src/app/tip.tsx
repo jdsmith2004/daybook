@@ -22,6 +22,7 @@ import {
   TIP_WORDS,
 } from '@daybook/core';
 import { useEffect, useRef, useState } from 'react';
+import { usePromo } from '@/lib/promo';
 import { count } from '@/lib/pulse';
 import { track } from '@/lib/events';
 import { AccessibilityInfo, ActionSheetIOS, ActivityIndicator, StyleSheet, View } from 'react-native';
@@ -40,6 +41,8 @@ import { useStore } from '@/lib/store';
 import { buyTip, refreshPrices, restoreTips, TIP_TIERS, tipError, tipLocal, tipPrice, tipWays, tipWords, type TipTier, type TipVia } from '@/lib/tip';
 
 export default function Tip() {
+  /* the gift's window comes from the server (lib/promo.ts): draw again when its answer does */
+  usePromo();
   /* the anonymous counts: the tip page was opened (a tip itself is never counted) */
   useEffect(() => {
     count('tip_open');

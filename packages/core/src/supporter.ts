@@ -13,7 +13,7 @@
    ($3, Apple's subscription, its own record, Settings.pat) or lifetime, which is simply a tip of LIFETIME_USD or more. From the
    day it goes on sale (PATTERN_FROM) a smaller tip opens sync and the safe copy; a tip from before that day keeps everything it
    opened, for good. Until PATTERN_FROM is set, nothing changes for anyone. */
-import type { Settings } from './types';
+import type { DayKey, Settings } from './types';
 
 /** where a tip goes (the old single tip page). Empty: nothing about tips shows. */
 export const SUPPORT_URL: string = 'https://buy.stripe.com/fZudRb2Rn3QafC3gWCeUU00';
@@ -159,22 +159,51 @@ export interface Gift {
   /** when it was claimed, ms */
   at: number;
 }
-/** the start of the window, ms: December 5, 2026, the day the owner said to build it, in Chicago */
+/** the start of the window, ms: December 5, 2026, the day the owner said to build it, in Chicago. Nothing is claimed before it,
+    whatever the server says, so a phone with a wrong clock never sees the gift early. */
 export const PROMO_FROM = Date.parse('2026-12-05T06:00:00Z');
-/** the end of the window, ms: the end of December 31, 2026, in Chicago (CST, UTC-6) */
-export const PROMO_UNTIL = Date.parse('2027-01-01T06:00:00Z');
-/** the last day of the window, in words, for the card and the store text */
-export const PROMO_LAST = 'December 31';
 
-/** a gift record from somewhere else, cleaned; null when it is not one, or was not claimed while the window was open */
+/** The window's end, as the sync server says it (GET /sync/promo, services/api promo.ts). It lives in the server's settings, never
+    in an app build, so the owner can move or end it without a new build (the owner, December 16, 2026: "nah don't have an expiration
+    date on apple can we do it somewhere where we set expiration from parameter store or smn", and "so i can change it when i want").
+    The app keeps the last answer it got; with no answer ever, there is no gift to offer. */
+export interface Promo {
+  /** the end of the window, ms: claims are taken until then */
+  until: number;
+  /** the last day a claim is taken, in Chicago, for the words ("A gift, until December 31") */
+  last: DayKey;
+}
+/** the first value of the server's setting: the end of December 31, 2026, in Chicago (CST, UTC-6). The demo uses it too. */
+export const PROMO_FIRST: Promo = { until: Date.parse('2027-01-01T06:00:00Z'), last: '2026-12-31' };
+
+/** an answer from the server (or the kept copy of one), cleaned; null when it is not one */
+export function normPromo(x: unknown): Promo | null {
+  if (!x || typeof x !== 'object') return null;
+  const o = x as Record<string, unknown>;
+  const until = Number(o.until);
+  if (!Number.isFinite(until) || until <= 0) return null;
+  const last = typeof o.last === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(o.last) ? (o.last as DayKey) : null;
+  return last ? { until, last } : null;
+}
+/* the answer the app holds now (set from the server's answer, or the kept copy of it, by the app; the demo sets PROMO_FIRST) */
+let held: Promo | null = null;
+/** the server's answer, as the app last heard it; null for none, which offers no gift */
+export const setPromo = (p: unknown): void => void (held = normPromo(p));
+/** the answer the app holds now, or null */
+export const promoHeld = (): Promo | null => held;
+
+/** a gift record from somewhere else, cleaned; null when it is not one. A gift is never judged by today's window: the window
+    can move, and a gift claimed in it is for good. */
 export function normGift(x: unknown): Gift | null {
   if (!x || typeof x !== 'object') return null;
   const at = Number((x as Record<string, unknown>).at);
-  if (!Number.isFinite(at) || at <= 0 || at >= PROMO_UNTIL) return null;
+  if (!Number.isFinite(at) || at <= 0) return null;
   return { at };
 }
-/** whether the window for claiming is open now */
-export const promoOpen = (now = Date.now(), until = PROMO_UNTIL): boolean => now >= PROMO_FROM && now < until;
+/** whether the window for claiming is open now: the server said so, and it is after PROMO_FROM */
+export const promoOpen = (now = Date.now(), p: Promo | null = held): boolean => !!p && now >= PROMO_FROM && now < p.until;
+/** whether the window was open once and has ended, as far as the app has heard (the gift page says so; before it began, nothing) */
+export const promoEnded = (now = Date.now(), p: Promo | null = held): boolean => !!p && now >= p.until && p.until > PROMO_FROM;
 /** whether a gift is held: claimed while the window was open, kept for good */
 export const giftHeld = (st: Pick<Settings, 'gift'> | null | undefined): boolean => !!normGift(st?.gift);
 /** the better of two gifts: the earlier claim (both mean the same; the earlier is the one that was really first) */
@@ -194,10 +223,10 @@ export function keepGift<T extends Settings | null>(st: T, gift: Gift | null | u
   return { ...st, gift: best };
 }
 /** whether the gift can be claimed now: the window is open, and the person is not a supporter or a gift holder already */
-export const giftClaimable = (st: Holds, now = Date.now(), until = PROMO_UNTIL): boolean => promoOpen(now, until) && !!st && !isSupporter(st, now);
+export const giftClaimable = (st: Holds, now = Date.now(), p: Promo | null = held): boolean => promoOpen(now, p) && !!st && !isSupporter(st, now);
 /** the gift, claimed: the settings with it, or the same object when it cannot be claimed now */
-export function claimGift<T extends Settings>(st: T, now = Date.now()): T {
-  if (!giftClaimable(st, now)) return st;
+export function claimGift<T extends Settings>(st: T, now = Date.now(), p: Promo | null = held): T {
+  if (!giftClaimable(st, now, p)) return st;
   return { ...st, gift: { at: now } };
 }
 

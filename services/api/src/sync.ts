@@ -59,6 +59,7 @@ import {
   sparkUsedBy,
 } from './friends';
 import { claimApple, claimGift, claimStripe, heldBy, maySync, PayError, type Held, type Pay } from './supporter';
+import { promoAnswer, promoUntil } from './promo';
 
 export const PAGE = 500;
 export const MAX_PUSH = 200;
@@ -78,6 +79,8 @@ export const MAX_CLAIM = 32_000;
 export const OPEN_CLAIM = 'POST /sync/claim';
 /** Sign in with Apple's open door */
 export const OPEN_APPLE = 'POST /sync/apple';
+/** the third open door: the free gift's window (promo.ts), the same for everyone, so it reads no sign-in */
+export const OPEN_PROMO = 'GET /sync/promo';
 
 /** what Sign in with Apple needs, injected so the tests need no Apple or Cognito; left out, it answers "not set up yet" */
 export interface AppleDeps {
@@ -230,9 +233,12 @@ export function makeHandler(
   deleteUser: DeleteUser = async () => undefined,
   pay: Pay = {},
   apple: AppleDeps = {},
+  promo: () => number | null = () => promoUntil(),
 ) {
   const appleOff = () => json(503, { error: 'Sign in with Apple is not set up yet.', code: 'AppleOff' });
   return async function handler(event: APIGatewayProxyEventV2WithJWTAuthorizer): Promise<Res> {
+    /* the free gift's window: open to all, and the same for all */
+    if (event.routeKey === OPEN_PROMO) return json(200, promoAnswer(promo(), clock()));
     /* Sign in with Apple: Apple's token is the only proof; a sign-in sent along is never read */
     if (event.routeKey === OPEN_APPLE) {
       if (!apple.users || !apple.check) return appleOff();
@@ -314,7 +320,7 @@ export function makeHandler(
     /* the free lifetime gift (supporter.ts claimGift): no payment, so nothing to check but the time */
     if (method === 'POST' && q.gift === '1') {
       const b = claimBody(event) || {};
-      return paid(async () => ({ gift: await claimGift(store, user, b.at, clock()) }));
+      return paid(async () => ({ gift: await claimGift(store, user, b.at, clock(), promo()) }));
     }
 
     if (method === 'POST' && (q.claim === 'stripe' || q.claim === 'apple')) {

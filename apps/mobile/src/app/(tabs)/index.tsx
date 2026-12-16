@@ -77,6 +77,7 @@ import { LogLink, WaitingPlan } from '@/components/today-log';
 import { Welcome } from '@/components/welcome';
 import { StopCard, YourDay } from '@/components/your-day';
 import { FirstTour, tourSteps, walkSteps } from '@/components/tour';
+import { usePromo } from '@/lib/promo';
 import { buzz } from '@/lib/feel';
 import { markTourDone, markWalkOpen, takeTour, tourDue, useSpot, walkLocked } from '@/lib/tour';
 import { sheetOnTop, useHoldsBar } from '@/lib/nav';
@@ -102,6 +103,8 @@ import { font, useTheme } from '@/lib/theme';
 const LAUNCH = Date.now();
 
 export default function Today() {
+  /* the gift's window comes from the server (lib/promo.ts): draw again when its answer does */
+  usePromo();
   const c = useTheme();
   const { ready, snap, tk, now, apply, update, say } = useStore();
   const { nights } = useNights();

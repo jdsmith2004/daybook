@@ -17,7 +17,7 @@ import { changeSettings, type Change } from './actions';
 import type { AcctWhy } from './accounts';
 import { addDays, diffDays, eventsOf, isKey, isTime, logicalKey } from './legacy/core.js';
 import { riskAt } from './risk';
-import { giftClaimable, isSupporter, LIFETIME_USD, PATTERN_FROM, PROMO_LAST, SITE_URL, SUPPORT_MIN, SUPPORT_URL } from './supporter';
+import { giftClaimable, isSupporter, LIFETIME_USD, PATTERN_FROM, promoHeld, SITE_URL, SUPPORT_MIN, SUPPORT_URL, type Promo } from './supporter';
 import type { DayKey, Days, Settings } from './types';
 
 export const SITE_PAGES = { support: SITE_URL + '/support.html', privacy: SITE_URL + '/privacy.html', terms: SITE_URL + '/terms.html' };
@@ -130,8 +130,7 @@ export const giftLater = (st: Settings, tk: DayKey, now = Date.now()): Change =>
 
 /** the gift's words: plain, sure, and true (nothing it opens is called a price it never had) */
 export const GIFT_WORDS = {
-  /** the card on Today */
-  eb: 'A gift, until ' + PROMO_LAST,
+  /** the card on Today (its small line above, with the day, is giftEb) */
   h: 'Become a lifetime supporter, free.',
   p: 'Sync, a safe copy of your log and your whole pattern, yours for good. No payment, no account, no catch.',
   go: 'Claim it',
@@ -140,17 +139,25 @@ export const GIFT_WORDS = {
   top: 'Free gift',
   /** the gift page */
   title: 'A gift from Daybook',
-  line: 'Everything a supporter gets, free and for good, when you claim it by ' + PROMO_LAST + '.',
   claim: 'Claim my gift',
   note: 'No payment, no account, no catch.',
   tip: 'I would rather leave a tip',
-  late: 'The free gift ended on ' + PROMO_LAST + '.',
+  late: 'The free gift has ended.',
   /** after the claim */
   doneTitle: 'You are a lifetime supporter',
   doneLine: 'Sync, a safe copy and your whole pattern are open for you, for good. Keep feeding your fire.',
   done: 'Done',
   since: 'A lifetime supporter since',
 };
+
+const MONTH = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+/** the last day of the window in words ("December 31"), from the server's answer; '' with none */
+export const promoDay = (p: Promo | null = promoHeld()): string => (p ? MONTH[Number(p.last.slice(5, 7)) - 1] + ' ' + Number(p.last.slice(8, 10)) : '');
+/** the small line above the card on Today: the day comes from the server's answer, never from the app build */
+export const giftEb = (p: Promo | null = promoHeld()): string => (p ? 'A gift, until ' + promoDay(p) : 'A gift');
+/** the gift page's line */
+export const giftLine = (p: Promo | null = promoHeld()): string =>
+  'Everything a supporter gets, free and for good' + (p ? ', when you claim it by ' + promoDay(p) + '.' : '.');
 
 const M = '$' + SUPPORT_MIN;
 /** what a tip opens, in a sentence; live: Daybook Pattern is on sale, so a new tip opens sync and the safe copy */

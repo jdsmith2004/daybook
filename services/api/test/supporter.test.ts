@@ -1,7 +1,7 @@
 /* Supporters on the server (src/supporter.ts) through the sync handler: the sync gate, the grandfather rule, web tips
    (Stripe Checkout Sessions), Apple tips, the open door for a signed-out device, and closing an account. Stripe and Apple
    are stand-ins here (test/apple.test.ts checks the real Apple verifier); the rules around them are the real ones. */
-import { GRANDFATHER_BEFORE, PROMO_UNTIL, type Supporter } from '@daybook/core';
+import { GRANDFATHER_BEFORE, PROMO_FIRST, type Supporter } from '@daybook/core';
 import type { APIGatewayProxyEventV2WithJWTAuthorizer } from 'aws-lambda';
 import { beforeEach, describe, expect, it } from 'vitest';
 
@@ -9,7 +9,8 @@ import { BadProof, type AppleTip } from '../src/apple';
 import { MemoryStore } from '../src/store';
 import { NotSetUp, type StripeSession } from '../src/stripe';
 import { claimStripe as claimStripeDirect, supKeep, type Pay } from '../src/supporter';
-import { makeHandler, OPEN_CLAIM } from '../src/sync';
+import { promoAnswer, promoLast, promoUntil } from '../src/promo';
+import { makeHandler, OPEN_CLAIM, OPEN_PROMO } from '../src/sync';
 
 const A = 'aaaaaaaa-1111-4111-8111-111111111111';
 const B = 'bbbbbbbb-2222-4222-8222-222222222222';
@@ -21,6 +22,8 @@ let apple: Record<string, AppleTip>;
 let created: Record<string, number>;
 let pay: Pay;
 let handler: ReturnType<typeof makeHandler>;
+/* the free gift's end, as the function's setting would say it (promo.ts) */
+let until: number | null = PROMO_FIRST.until;
 
 function ev(method: string, o: { user?: string | null; body?: unknown; query?: Record<string, string>; route?: string } = {}) {
   const user = o.user === undefined ? A : o.user;
@@ -80,7 +83,15 @@ beforeEach(() => {
     },
     createdAt: async (u) => created[u] ?? null,
   };
-  handler = makeHandler(store, () => now, undefined, pay);
+  until = PROMO_FIRST.until;
+  handler = makeHandler(
+    store,
+    () => now,
+    undefined,
+    pay,
+    undefined,
+    () => until,
+  );
 });
 
 describe('the sync gate', () => {
@@ -417,8 +428,32 @@ describe('Daybook Pattern', () => {
 });
 
 describe('the free lifetime gift', () => {
+  const PROMO_UNTIL = PROMO_FIRST.until;
   const claimGift = (at?: number, user = A) => call(ev('POST', { user, query: { gift: '1' }, body: at == null ? {} : { at } }));
+  const promo = () => call(ev('GET', { user: null, route: OPEN_PROMO }));
+  beforeEach(() => {
+    now = Date.parse('2026-12-10T18:00:00Z');
+  });
 
+  it('the window comes from the setting: an ISO time or ms, and nothing (or nonsense) is no gift', () => {
+    expect(promoUntil('2027-01-01T06:00:00Z')).toBe(PROMO_UNTIL);
+    expect(promoUntil(String(PROMO_UNTIL))).toBe(PROMO_UNTIL);
+    expect(promoUntil('')).toBeNull();
+    expect(promoUntil(undefined)).toBeNull();
+    expect(promoUntil('soon')).toBeNull();
+    expect(promoLast(PROMO_UNTIL)).toBe('2026-12-31');
+    expect(promoLast(Date.parse('2027-01-16T06:00:00Z'))).toBe('2027-01-15');
+  });
+  it('GET /sync/promo answers with no sign-in: on in the window, off after it, off with no setting', async () => {
+    expect((await promo()).body).toEqual({ on: true, until: PROMO_UNTIL, last: '2026-12-31' });
+    now = PROMO_UNTIL;
+    expect((await promo()).body).toEqual({ on: false, until: PROMO_UNTIL, last: '2026-12-31' });
+    until = null;
+    expect((await promo()).body).toEqual({ on: false, until: null, last: null });
+    /* never before the window's start, whatever the setting says */
+    until = PROMO_UNTIL;
+    expect(promoAnswer(until, Date.parse('2026-11-30T12:00:00Z')).on).toBe(false);
+  });
   it('claimed while the window is open, it opens sync and is kept', async () => {
     expect((await push()).status).toBe(402);
     const r = await claimGift(now);
@@ -441,6 +476,23 @@ describe('the free lifetime gift', () => {
     expect((await push()).status).toBe(200);
     /* a bad claim later never takes it away */
     expect((await claimGift(PROMO_UNTIL + 5)).body.gift).toEqual({ at: PROMO_UNTIL - 60_000 });
+  });
+  it('the owner moves the end later: a claim after the old end is taken', async () => {
+    until = Date.parse('2027-01-16T06:00:00Z');
+    now = PROMO_UNTIL + 86400_000;
+    expect((await claimGift(now)).body.gift).toEqual({ at: now });
+  });
+  it('the owner ends it now (off): new claims are refused, and a gift claimed before stays and keeps sync', async () => {
+    await claimGift(now);
+    until = now + 1;
+    now += 60_000;
+    expect((await claimGift(now, B)).status).toBe(409);
+    expect((await sup()).body.gift).toEqual({ at: now - 60_000 });
+    expect((await push()).status).toBe(200);
+    /* no setting at all: the same */
+    until = null;
+    expect((await claimGift(now, B)).status).toBe(409);
+    expect((await push()).status).toBe(200);
   });
   it('a gift and a later tip: the tip is kept as a tip, the gift stays beside it', async () => {
     await claimGift(now);

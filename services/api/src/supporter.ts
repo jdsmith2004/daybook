@@ -17,7 +17,7 @@ import {
   ACCOUNT_RE,
   giftBest,
   normGift,
-  PROMO_UNTIL,
+  PROMO_FROM,
   GRANDFATHER_BEFORE,
   type Gift,
   patActive,
@@ -83,18 +83,26 @@ const GIFT = '#gift';
 export async function getGift(store: Store, user: string): Promise<Gift | null> {
   return normGift(await store.auxGet(user, GIFT));
 }
-/** The gift, claimed for an account. While the window is open the claim is taken as it comes (stamped no later than now). After
-    it has closed, only a gift a device claimed while it was open is taken: a phone that claimed it signed out and makes an account
-    in January keeps what it was given. That time comes from the device, so this trusts it; the cost of a false one is one
-    person's sync, which is small, and the owner's word was that a gift is for good (December 5, 2026). Never takes one away. */
-export async function claimGift(store: Store, user: string, at: unknown, now: number): Promise<Gift | null> {
+/** The gift, claimed for an account. `until` is the window's end as the server's setting says now (promo.ts), null for none.
+    While the window is open the claim is taken as it comes (stamped no later than now, and no earlier than the window's start).
+    Otherwise, only a gift a device claimed while it was open is taken: a phone that claimed it signed out and makes an account
+    later keeps what it was given. That time comes from the device, so this trusts it; the cost of a false one is one person's
+    sync, which is small, and the owner's word was that a gift is for good (December 5, 2026). Never takes one away. */
+export async function claimGift(store: Store, user: string, at: unknown, now: number, until: number | null): Promise<Gift | null> {
   const t = Number(at);
-  const when = Number.isFinite(t) && t > 0 ? Math.min(t, now) : now;
-  const g = normGift({ at: now < PROMO_UNTIL ? when : t });
+  const open = until != null && now >= PROMO_FROM && now < until;
+  const when = open
+    ? Number.isFinite(t) && t >= PROMO_FROM
+      ? Math.min(t, now)
+      : now
+    : until != null && Number.isFinite(t) && t >= PROMO_FROM && t < until && t <= now
+      ? t
+      : NaN;
+  const g = normGift({ at: when });
   const cur = await getGift(store, user);
   if (!g) {
     if (cur) return cur;
-    throw new PayError(409, 'The free gift ended on December 31.');
+    throw new PayError(409, 'The free gift has ended.');
   }
   const best = giftBest(cur, g)!;
   if (!cur || best.at !== cur.at) await store.auxPut(user, GIFT, best);

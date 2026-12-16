@@ -132,6 +132,11 @@ jobs:
       - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
         with:
           terraform_wrapper: false
+      # the free gift's end is moved by the Free gift workflow (promo.yml), not by code: keep the value that is live
+      - name: Keep the free gift's end as it is
+        run: |
+          v=$(aws lambda get-function-configuration --function-name daybook-sync --query 'Environment.Variables.PROMO_UNTIL' --output text 2>/dev/null || true)
+          if [ -n "$v" ] && [ "$v" != "None" ]; then echo "TF_VAR_promo_until=$v" >> "$GITHUB_ENV"; echo "Keeping PROMO_UNTIL=$v"; fi
       - name: Apply
         working-directory: infra/app
         env:

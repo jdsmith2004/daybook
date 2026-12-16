@@ -107,3 +107,9 @@ variable "events_zip" {
   type        = string
   default     = "../../services/api/dist/events.zip"
 }
+
+variable "promo_until" {
+  description = "The end of the free gift's window (services/api promo.ts), an ISO time; empty for no gift. Only the first value: after that the Free gift workflow (promo.yml) sets it, and deploy.yml reads the live one back."
+  type        = string
+  default     = "2027-01-01T06:00:00Z"
+}

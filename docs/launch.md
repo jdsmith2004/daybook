@@ -153,12 +153,16 @@ fix-only build can leave it out. The store's What's New box (step 6) says the sa
 pattern, yours for good. No payment, no catch.` (Nothing in it names a former price: Daybook Pattern is not on sale.)
 - **What's New in This Version** (1.3.7, December 5, 2026):
 
-  > A gift, until December 31: become a lifetime supporter of Daybook for free. One tap on Today opens sync, a safe copy of
+  > A gift, for a limited time: become a lifetime supporter of Daybook for free. One tap on Today opens sync, a safe copy of
   > your log and your whole pattern, and they stay yours for good. No payment, no account needed, no catch.
+
+  No date in the What's New or in the app build: the window's end is the sync server's setting (below), so it can move or
+  end with no new build and no review (the owner, December 16, 2026). The promotional text may name a date, since it
+  changes without a review; change it when the date changes.
 
   For 1.3.7 in App Store Connect: the version number, this What's New, the build, and the promotional text above. The privacy
   label does not change (one new count, `gift_claim`, is on the privacy page; it is product interaction, already Yes). Review
-  notes: add "Until December 31, 2026, the supporter extras (normally opened by the tip in-app purchases) can be claimed for
+  notes: add "For a limited time, the supporter extras (normally opened by the tip in-app purchases) can be claimed for
   free with one tap on Today. Nothing is sold outside in-app purchase, and nothing is charged for the gift." Checked for porn,
   pornography, pornfree, NoFap, sex, nude, xxx, explicit, adult and erotic: none.
 
@@ -189,6 +193,20 @@ pattern, yours for good. No payment, no catch.` (Nothing in it names a former pr
   ```
   christian,lds,scripture,prayer,grace,purity,temptation,bible,accountability,breathe,resist
   ```
+
+- **Changing or ending the free gift** (no code change, no app build, works from the phone): in the GitHub app or on
+  github.com, the repository's **Actions**, **Free gift**, **Run workflow** on `main`, and type the **last day** a claim is
+  taken (`2027-01-15`, in Chicago time), or `off` to end it now. The run sets `PROMO_UNTIL` on the sync function
+  (`daybook-sync`), waits for it, and prints what the server now answers. The app reads it each time it opens
+  (`GET /sync/promo`), so the card, its date and the gift page follow within one app open; a gift already claimed stays for good
+  whatever the date becomes. A Deploy keeps the value that is live (deploy.yml reads it back before Terraform runs); the first
+  value is the end of December 31, 2026 (`promo_until` in infra/app/variables.tf). From a terminal, the same:
+
+  ```sh
+  gh workflow run promo.yml --ref main -f last_day=2026-12-31
+  ```
+
+  Then update the promotional text above if it names the day.
 
 - **What's New** for 1.3.6 (December 4, 2026; main after f79859c0, the commit 1.3.5 was built from): December 4, 2026; main after f79859c0, the commit 1.3.5 was built from):
 

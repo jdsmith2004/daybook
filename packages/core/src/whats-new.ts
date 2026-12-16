@@ -25,11 +25,12 @@ export interface NewItem {
     live before it, so it leads with what 1.3.0 changed (the owner, November 2, 2026). */
 export const WHATS_NEW: { v: string; items: NewItem[] }[] = [
   {
-    /* 1.3.7 (December 5, 2026): the free lifetime gift, until December 31 (core supporter.ts Gift) */
+    /* 1.3.7 (December 5, 2026): the free lifetime gift, for a limited time (core supporter.ts Gift). No date: the window is the
+       server's setting and can move, and these words ship in the build (the owner, December 16, 2026) */
     v: '1.3.7',
     items: [
       {
-        t: 'A gift, until December 31',
+        t: 'A gift, for a limited time',
         line: 'Become a lifetime supporter for free: sync, a safe copy of your log and your whole pattern, yours for good. Claim it on Today.',
         art: 'flame',
       },

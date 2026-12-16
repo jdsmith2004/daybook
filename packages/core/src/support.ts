@@ -180,7 +180,7 @@ export const TIP_WORDS = {
   no: 'Not right now',
   /** the row on More */
   row: { title: 'Support Daybook', sub: LIVE ? ONCE : 'A tip of ' + M + ' or more unlocks ' + SHORT + '.' },
-  rowThanks: { title: 'You are a supporter', sub: 'Thank you. See what is open for you.' },
+  rowThanks: { title: 'You are a supporter', sub: 'Thank you. See what is open, or tip again.' },
   grad: 'Daybook runs on tips from people like you. If it helped you get here, a tip helps the next person get here too.',
   /** the small button at the top of Today */
   top: 'Support',

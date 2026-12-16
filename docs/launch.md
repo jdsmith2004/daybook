@@ -162,6 +162,34 @@ pattern, yours for good. No payment, no catch.` (Nothing in it names a former pr
   free with one tap on Today. Nothing is sold outside in-app purchase, and nothing is charged for the gift." Checked for porn,
   pornography, pornfree, NoFap, sex, nude, xxx, explicit, adult and erotic: none.
 
+  **Also with 1.3.7: the new title, subtitle and keywords** (approved December 16, 2026; step 6b). Paste into the English (US)
+  locale; they replace the Name, Subtitle and Keywords lines above.
+
+  Name (27/30):
+
+  ```
+  Daybook: Quit Habit & Urges
+  ```
+
+  Subtitle (30/30):
+
+  ```
+  Private self control, no shame
+  ```
+
+  Keywords (97/100):
+
+  ```
+  relapse,recovery,craving,clean,sobriety,dopamine,detox,reboot,accountability,addiction,sos,streak
+  ```
+
+  **Spanish (Mexico) locale:** the keywords drop `control` (`self control` is now in the English subtitle). Its name follows the
+  new name; its subtitle stays `Willpower for hard nights`. Keywords (90/100):
+
+  ```
+  christian,lds,scripture,prayer,grace,purity,temptation,bible,accountability,breathe,resist
+  ```
+
 - **What's New** for 1.3.6 (December 4, 2026; main after f79859c0, the commit 1.3.5 was built from): December 4, 2026; main after f79859c0, the commit 1.3.5 was built from):
 
   > Today is calmer: fewer pop-ups, and the same order every day, hard day or not. Its lower half is redrawn, with who you are
@@ -364,7 +392,7 @@ pattern, yours for good. No payment, no catch.` (Nothing in it names a former pr
   version page's **In-App Purchases** section before submitting. They need the Paid Apps Agreement to be active
   (Business: agreement, bank and tax all done).
 
-## 6b. Store page rework (drafted December 5, 2026; NOT live, nothing in App Store Connect changed)
+## 6b. Store page rework (drafted December 5, 2026; title, subtitle and keywords approved December 16, 2026; NOT live, nothing in App Store Connect changed)
 
 Why: about 0 downloads in a week. With no ratings and no porn words, the page barely ranks in search, and it has to convert the few who land. This is a draft for the owner's yes. Every word below is clean of porn, pornography, pornfree, NoFap and sex.
 
@@ -398,7 +426,7 @@ Neither word is named in the App Review Guidelines (read December 5, 2026). The 
   - Dropped from the old field because the title now holds them or they were weak: `urges`, `surfing`, `tracker`, `gambling`. `gambling` goes because it points at the wrong people; put it back if the owner wants that reach.
   - `reboot` and `dopamine,detox` are words people search for this change; none is explicit.
   - Apple matches singular and plural, so `craving` covers cravings. Do not add spaces or other apps' names.
-- **Spanish (Mexico) locale:** leave as is (`Willpower for hard nights`, its 98-letter keywords). It is the US storefront's second keyword field, so no word there repeats the English one (`control` appears there: delete it, `self control` is now in the English subtitle).
+- **Spanish (Mexico) locale:** keep `Willpower for hard nights` and its keywords, less `control` (`self control` is now in the English subtitle). It is the US storefront's second keyword field. `accountability` is still in both keyword fields.
 - **Not changed:** category, description, URLs, age rating, review notes. The first line of the description should lead with the same promise (private, no shame); that wording is for the owner to approve when the description is next touched.
 - Checked for porn, pornography, pornfree, NoFap, sex, nude, xxx, explicit, adult, erotic, lust: none.
 - **Cost of changing the title and subtitle:** they only change with a new version (1.3.7), so they ride the same review. A title change resets nothing on ratings. Keep the Marketing URL empty.
@@ -422,9 +450,9 @@ All three are the flame, big, at one scale across the set so the strip reads as 
 
 Notes: the first slide is what shows in search results, so slide 1 carries the strongest promise. Slides 4 on stay as they are (lessons, friends, flame forms). Every picture is checked by eye for the banned words before upload, and the pictures go in both the 6.9 and 6.3 slots (`ios69`, `ios63`).
 
-### What waits for the owner
+### Approved, and what still waits
 
-Yes or no on: the title, the subtitle, the keywords (and `addiction` or `dependence`), the three headlines. After a yes, the title, subtitle and keywords go in App Store Connect with 1.3.7 and its review; the promotional text goes live after 1.3.7 is released. Nothing has been changed in App Store Connect.
+**December 16, 2026:** asked "Use the new store title, subtitle and keywords with 1.3.7?", the owner answered "Yes, use them". Approved: title `Daybook: Quit Habit & Urges`, subtitle `Private self control, no shame`, and the keyword field as drafted, with `addiction` kept. The paste-ready fields are in the 1.3.7 checklist in step 6. The Spanish (Mexico) keywords drop `control`. That question did not cover the three screenshot headlines, so they still wait. Nothing has been changed in App Store Connect.
 
 ## 7. Submit for review (you, or Claude in Chrome with you watching, about 20 minutes)
 

@@ -166,6 +166,8 @@ pattern, yours for good. No payment, no catch.` (Nothing in it names a former pr
   free with one tap on Today. Nothing is sold outside in-app purchase, and nothing is charged for the gift." Checked for porn,
   pornography, pornfree, NoFap, sex, nude, xxx, explicit, adult and erotic: none.
 
+  **Submitted December 18, 2026:** 1.3.7 (build 28) is Waiting for Review in App Store Connect, with the new English (US) title, subtitle and keywords, the Spanish (Mexico) name and keywords, the 1.3.7 What's New in both locales, and the privacy label published (Device ID, Other Diagnostic Data and Product Interaction linked to the user, tracking No). Promotional text, screenshots and review notes were left as they were.
+
   **Also with 1.3.7: the new title, subtitle and keywords** (approved December 16, 2026; step 6b). Paste into the English (US)
   locale; they replace the Name, Subtitle and Keywords lines above.
 

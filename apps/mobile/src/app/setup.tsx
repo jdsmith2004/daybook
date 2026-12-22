@@ -84,6 +84,7 @@ import { close } from '@/lib/nav';
 import { setNotifyMem, setReminderPrefs, useReminderPrefs } from '@/lib/prefs';
 import { countSetup } from '@/lib/pulse';
 import { allowReminders, remindersOffered } from '@/lib/reminders';
+import { HOW } from '@/lib/setup-how';
 import { setupKeep, setupStored, storeSetup, type SetupFlow } from '@/lib/setup-keep';
 import { SAVE_FAILED, useStore } from '@/lib/store';
 import { useSync } from '@/lib/sync';
@@ -928,13 +929,6 @@ function SosButton({ small }: { small?: boolean }) {
     </View>
   );
 }
-
-/* the three ways Daybook helps, on the first page */
-const HOW: [string, string, string][] = [
-  ['life', 'SOS, when an urge hits', 'Breathing starts on the first tap, then a move at a time until it passes.'],
-  ['book', 'A lesson a day', 'Two minutes that change how you see the urge.'],
-  ['flame', 'Tell me each morning', 'Every honest night feeds me, and you watch me grow.'],
-];
 
 /* ---------- the first small goal, after the flame is lit (core setup.ts obFirstGoals: a close goal and a stretch, from how often it happens) ----------
    The lighting itself is WP8's Ignition (components/ignite.tsx), shown as the whole screen before this. Then the flame, big, asks

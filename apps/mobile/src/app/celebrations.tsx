@@ -9,11 +9,26 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Earned } from '@/components/earned';
 import { LessonFinish } from '@/components/lesson-finish';
+import { ReasonsGather } from '@/components/reasons-gather';
 import { Text } from '@/components/text';
 import { useStore } from '@/lib/store';
 import { font, useTheme } from '@/lib/theme';
 
 const ON = process.env.EXPO_PUBLIC_SHOTS === '1';
+
+/* the made-up reasons for the reasons moment: one, three, and a full list with a very long one first */
+const GATHER = {
+  one: ['Being fully present with the people I love'],
+  three: ['Being fully present with the people I love', 'Clear mornings and steady energy', 'I keep my word to myself'],
+  many: [
+    'I want to look my wife in the eye at the end of the day and know there is nothing I am keeping from her, and to be the father my two boys think I am already',
+    'I want the hours back that went into this every night, and to put them into the workshop, the guitar and the people who waited for me',
+    'Sleep that is real sleep',
+    'Clear mornings and steady energy',
+    'To be free of hiding',
+    'More patience with my kids',
+  ],
+};
 
 export default function Celebrations() {
   const { snap, tk } = useStore();
@@ -23,6 +38,7 @@ export default function Celebrations() {
   const [n, setN] = useState(0);
   const [lesson, setLesson] = useState(0);
   const [week, setWeek] = useState(0);
+  const [gather, setGather] = useState<string[] | null>(null);
   const st = snap.settings;
   if (!ON || !st) return <Redirect href="/" />;
   const g = gameCompute(snap.days, st, snap.reviews, tk);
@@ -49,6 +65,14 @@ export default function Celebrations() {
       name: 'Sunday review saved',
       what: 'Dawn: the flame rises from below into a warm sky, the goal’s nights come in one by one.',
       go: () => setWeek((x) => x + 1),
+    },
+    /* a preview (December 21, 2026): not wired into any live screen until the owner picks where it lives */
+    { name: 'Your reasons feed the fire', what: 'Three reasons, drawn into the flame. A tap skips to the end.', go: () => setGather(GATHER.three) },
+    { name: 'One reason', what: 'The same moment with a single reason written.', go: () => setGather(GATHER.one) },
+    {
+      name: 'Many reasons, one very long',
+      what: 'Six are written. The first is always there, whole, and a short one joins it.',
+      go: () => setGather(GATHER.many),
     },
     { name: 'Level up', what: 'Rays and a few stars. No confetti.', go: () => play([{ type: 'level', level: L, from: 0, evolve: false }]) },
     {
@@ -124,6 +148,11 @@ export default function Celebrations() {
             look="dawn"
             marks={7}
           />
+        </View>
+      ) : null}
+      {gather ? (
+        <View style={StyleSheet.absoluteFill}>
+          <ReasonsGather reasons={gather} onDone={() => setGather(null)} button="Done" />
         </View>
       ) : null}
       {cur ? <Earned key={n} group={cur} more={false} onClose={() => setCur(null)} /> : null}

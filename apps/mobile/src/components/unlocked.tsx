@@ -1,7 +1,7 @@
 /* Unlocked: the small celebration a new part of Daybook gets the first time it is the person's, the way Duolingo opens a new
    unit (the owner, November 13, 2026: "there's no unlock for the sos and lessons"). It rises from the bottom over the page, with
    confetti and a haptic: the word Unlocked with a sparkle, the part's name big, the one thing it does, what it looks like where
-   it lives (art), and the way on. Used by setup (SOS, the lessons) and by the first week's parts (app/unlock.tsx). */
+   it lives (art), and the way on. Used at the end of setup's practice ride (app/sos.tsx) and by the first week's parts (app/unlock.tsx). */
 import { useEffect, useRef, type ReactNode } from 'react';
 import { Animated, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -23,9 +23,13 @@ export interface UnlockSheetProps {
   art?: ReactNode;
   go: { label: string; onPress: () => void };
   other?: { label: string; onPress: () => void };
+  /** the page behind is part of the moment (the flame after the practice ride): it is not dimmed, and its X still works */
+  clear?: boolean;
+  /** how tall the sheet is, so the page behind can stand above it */
+  onHeight?: (h: number) => void;
 }
 
-export function UnlockSheet({ eb = 'Unlocked', name, line, art, go, other }: UnlockSheetProps) {
+export function UnlockSheet({ eb = 'Unlocked', name, line, art, go, other, clear, onHeight }: UnlockSheetProps) {
   const c = useTheme();
   const inset = useSafeAreaInsets();
   const still = useReducedMotion();
@@ -40,9 +44,10 @@ export function UnlockSheet({ eb = 'Unlocked', name, line, art, go, other }: Unl
     ]).start();
   }, [still, up, pop]);
   return (
-    <View style={StyleSheet.absoluteFill} accessibilityViewIsModal>
-      <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(8,6,24,0.5)', opacity: up }]} />
+    <View style={StyleSheet.absoluteFill} pointerEvents={clear ? 'box-none' : 'auto'} accessibilityViewIsModal={!clear}>
+      {clear ? null : <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(8,6,24,0.5)', opacity: up }]} />}
       <Animated.View
+        onLayout={onHeight ? (e) => onHeight(e.nativeEvent.layout.height) : undefined}
         style={[
           s.sheet,
           { backgroundColor: c.mintSoft, paddingBottom: Math.max(16, inset.bottom + 8) },

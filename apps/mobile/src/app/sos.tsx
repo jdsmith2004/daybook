@@ -58,9 +58,11 @@ import { RidePager } from '@/components/ride/pager';
 import { RodeOut, type Rode } from '@/components/rode-out';
 import { Dock, Finish, Middle, SceneFrame, Stage } from '@/components/scene';
 import { Shape } from '@/components/shapes';
+import { SosButton } from '@/components/sos-button';
 import { Text } from '@/components/text';
 import { ToolGrid } from '@/components/tool-grid';
 import { Button, Icon, T } from '@/components/ui';
+import { UnlockSheet } from '@/components/unlocked';
 import { buzz } from '@/lib/feel';
 import { useReducedMotion } from '@/lib/motion';
 import { close, closeAll } from '@/lib/nav';
@@ -631,7 +633,13 @@ function More({
 function PracticeDone({ sky, level, setup }: { sky: 'night' | 'violet'; level: number; setup?: boolean }) {
   const { tk, update } = useStore();
   const sos = useSos();
+  /* one press only: a second one while the ride leaves would close what is under it */
+  const went = useRef(false);
+  /* how tall the unlock is: the flame and its words stand above it */
+  const [sheet, setSheet] = useState(260);
   const done = () => {
+    if (went.current) return;
+    went.current = true;
     /* a practice ride is a calm move on today's log, like a tool */
     update((s) => {
       if (!s.settings) return s;
@@ -645,7 +653,7 @@ function PracticeDone({ sky, level, setup }: { sky: 'night' | 'violet'; level: n
     });
     sos.setMem((m) => ({ ...m, prac: (typeof m.prac === 'number' ? m.prac : 0) + 1 }));
     buzz('save');
-    /* from setup: back to it, where SOS is unlocked (app/setup.tsx) */
+    /* from setup: back to it, on the page after SOS (app/setup.tsx) */
     if (setup) {
       setupKeep.sos = true;
       close();
@@ -653,20 +661,29 @@ function PracticeDone({ sky, level, setup }: { sky: 'night' | 'violet'; level: n
     }
     closeAll();
   };
+  /* in setup the ride ends here, once: the flame, and SOS unlocked under it. The X is the same way on, so nobody has to do it twice */
+  if (setup)
+    return (
+      <View style={{ flex: 1 }}>
+        <SceneFrame title="Practice" sky={sky} onClose={done}>
+          <Finish level={level} title="You just used SOS." always />
+          <View style={{ height: Math.max(0, sheet - 24) }} />
+        </SceneFrame>
+        <UnlockSheet
+          clear
+          onHeight={setSheet}
+          name="SOS"
+          art={<SosButton small />}
+          line="When an urge comes, it starts the same way. Always one tap away, at the bottom of Today."
+          go={{ label: 'Next', onPress: done }}
+        />
+      </View>
+    );
   return (
     <SceneFrame title="Practice" sky={sky} onClose={close}>
-      <Finish
-        level={level}
-        size={170}
-        title={setup ? 'You just used SOS.' : 'Practice done.'}
-        text={
-          setup
-            ? 'When an urge comes, it starts the same way: the sun, then a move at a time until it passes.'
-            : 'Run it while calm, and it runs itself when it counts. It always starts with the sun.'
-        }
-      />
+      <Finish level={level} size={170} title="Practice done." text="Run it while calm, and it runs itself when it counts. It always starts with the sun." />
       <Dock>
-        <Button label={setup ? 'Next' : 'Done'} onPress={done} />
+        <Button label="Done" onPress={done} />
       </Dock>
     </SceneFrame>
   );

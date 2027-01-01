@@ -1,58 +1,22 @@
-/* The round SOS on the tab bar: the word itself on a warm button, the one thing in the bar that is not a tab. The word needs no
-   decoding in a hard moment. It keeps the lip (design-standards.md), and it presses down. */
-import { LinearGradient } from 'expo-linear-gradient';
-import { router } from 'expo-router';
-import { Pressable, StyleSheet, View } from 'react-native';
-import { Text } from '@/components/text';
+/* The SOS button as it sits on Today, for setup's SOS page and its unlock at the end of the practice ride (app/sos.tsx). */
+import { StyleSheet, Text, View } from 'react-native';
 
-import { buzz } from '@/lib/feel';
 import { font, useTheme } from '@/lib/theme';
 
-/** the button's size */
-export const SOS_SIZE = 66;
-
-export function SosButton() {
+export function SosButton({ small }: { small?: boolean }) {
   const c = useTheme();
+  const d = small ? 64 : 112;
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel="SOS. Help with an urge. Start here."
-      onPress={() => {
-        buzz('tap');
-        router.push('/sos');
-      }}>
-      {({ pressed }) => (
-        <View
-          style={[
-            s.btn,
-            {
-              backgroundColor: c.sosLow,
-              shadowColor: c.sosDeep,
-              shadowOffset: { width: 0, height: pressed ? 2 : 5 },
-              transform: [{ translateY: pressed ? 3 : 0 }],
-            },
-          ]}>
-          <LinearGradient colors={[c.sos, c.sosLow]} style={[StyleSheet.absoluteFill, s.round]} />
-          <Text maxFontSizeMultiplier={1.15} style={[s.word, { color: c.sosInk }]}>
-            SOS
-          </Text>
-        </View>
-      )}
-    </Pressable>
+    <View
+      accessible
+      accessibilityLabel="The SOS button"
+      style={[s.btn, { width: d, height: d, borderRadius: d / 2, backgroundColor: '#FFFFFF', shadowColor: c.sos }]}>
+      <Text style={[s.t, { color: c.sos, fontSize: small ? 22 : 38, lineHeight: small ? 28 : 46 }]}>SOS</Text>
+    </View>
   );
 }
 
 const s = StyleSheet.create({
-  btn: {
-    width: SOS_SIZE,
-    height: SOS_SIZE,
-    borderRadius: SOS_SIZE / 2,
-    alignItems: 'center',
-    justifyContent: 'center',
-    shadowOpacity: 1,
-    shadowRadius: 0,
-    elevation: 6,
-  },
-  round: { borderRadius: SOS_SIZE / 2 },
-  word: { fontFamily: font.display, fontSize: 22, lineHeight: 27 },
+  btn: { alignItems: 'center', justifyContent: 'center', shadowOpacity: 0.45, shadowRadius: 18, shadowOffset: { width: 0, height: 4 } },
+  t: { fontFamily: font.displayBold },
 });

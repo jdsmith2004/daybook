@@ -16,6 +16,8 @@ were sent: only on a cold open and as the app leaves, so a phone that was delete
    setup counts as tending the fire (`flame-low.ts`), and one day reads "1 day with no slip", not "1 of the last 1 day". The stakes start the day after.
 4. **Their reasons feed the fire, in setup. Built.** Right after "Who are you doing this for?", the picks come in one at a time in their own words, are drawn into
    the flame as embers, and it climbs bright (`GatherOver`, `components/reasons-gather.tsx`). Nothing picked, nothing plays; the same picks never play twice.
+5. **The practice ride ends once. Built.** It ended on "You just used SOS.", then again on a sheet over the page it came from. Now the flame, the line and
+   "Unlocked: SOS" are one screen (`PracticeDone`), and Next goes straight on to the promise page.
 
 ## The order of SOS: the best tools first, and the ones you pass over later (the owner, November 15, 2026; built and merged November 15)
 

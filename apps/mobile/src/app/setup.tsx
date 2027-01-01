@@ -65,15 +65,15 @@ import { Bubble, FlameSlot } from '@/components/lesson-flame';
 import { Answer, AnswerText, BESIDE, Prog, Question, Shell } from '@/components/lesson-parts';
 import { Ghost, Next } from '@/components/lx';
 import { Packed } from '@/components/packed';
+import { GatherOver } from '@/components/reasons-gather';
 import { Middle } from '@/components/scene';
 import { useClock } from '@/components/shapes';
 import { GrowHow, GrowPath, GrowStops, SlipDemo, useGrowWalk, YearMarks } from '@/components/setup-value';
 import { TIP_ON } from '@/components/support';
-import { UnlockSheet } from '@/components/unlocked';
 import { useSos } from '@/lib/sos';
 import { markTourDue } from '@/lib/tour';
 import { mithrasHeld } from '@/lib/mithras';
-import { GatherOver } from '@/components/reasons-gather';
+import { SosButton } from '@/components/sos-button';
 import { BEAT_BREATH, ToolTimer, type BeatOf } from '@/components/tools/timer';
 import { Icon, T } from '@/components/ui';
 import { ClockWheels } from '@/components/when';
@@ -137,6 +137,8 @@ export default function Setup() {
   const P = obPages(f.a, env);
   const i = Math.max(0, Math.min(P.length - 1, f.i));
   const pg = P[i];
+  const pgAt = useRef(pg.id);
+  pgAt.current = pg.id;
   const a = f.a;
   const habit = obHabit(a, st);
   const voice = obSay(pg.id, f.redo, habit);
@@ -223,14 +225,14 @@ export default function Setup() {
     setMem(markTourDue);
     finish();
   };
-  /* SOS, unlocked: the person came back from the practice ride with Next (app/sos.tsx sets setupKeep.sos) */
-  const [sosOpen, setSosOpen] = useState(false);
+  /* SOS, unlocked at the end of the practice ride (app/sos.tsx PracticeDone sets setupKeep.sos): setup is already on the next page when the
+     ride leaves, so the practice ends once. Back still shows the SOS page, tried. */
   useFocusEffect(
     useCallback(() => {
       if (!setupKeep.sos) return;
       setupKeep.sos = false;
-      setF((x) => ({ ...x, a: { ...x.a, sosTried: true } }));
-      setSosOpen(true);
+      dir.current = 0;
+      setF((x) => ({ ...x, a: { ...x.a, sosTried: true }, i: pgAt.current === 'sos' ? x.i + 1 : x.i }));
     }, []),
   );
   /* the free account was made from the last page: when its sheet closes, setup is done and Today's tour follows, rather than landing
@@ -959,34 +961,6 @@ export default function Setup() {
       )}
       {opening}
       {gather ? <GatherOver reasons={gather} onNext={() => go(1)} onGone={() => setGather(null)} /> : null}
-      {sosOpen ? (
-        <UnlockSheet
-          name="SOS"
-          art={<SosButton small />}
-          line="Always one tap away, at the bottom of Today. It works day or night, with no account."
-          go={{
-            label: 'Next',
-            onPress: () => {
-              setSosOpen(false);
-              go(1);
-            },
-          }}
-        />
-      ) : null}
-    </View>
-  );
-}
-
-/* ---------- the SOS button as it sits on Today, for the SOS page and its unlock ---------- */
-function SosButton({ small }: { small?: boolean }) {
-  const c = useTheme();
-  const d = small ? 64 : 112;
-  return (
-    <View
-      accessible
-      accessibilityLabel="The SOS button"
-      style={[s.sosBtn, { width: d, height: d, borderRadius: d / 2, backgroundColor: '#FFFFFF', shadowColor: c.sos }]}>
-      <Text style={[s.sosBtnT, { color: c.sos, fontSize: small ? 22 : 38, lineHeight: small ? 28 : 46 }]}>SOS</Text>
     </View>
   );
 }
@@ -1134,7 +1108,5 @@ const s = StyleSheet.create({
   week: { flexDirection: 'row', justifyContent: 'space-between', alignSelf: 'stretch', paddingHorizontal: 8 },
   dot: { width: 28, height: 28, borderRadius: 14, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
   goalRow: { flexDirection: 'row', alignItems: 'center', gap: 16, paddingVertical: 12 },
-  sosBtn: { alignItems: 'center', justifyContent: 'center', shadowOpacity: 0.45, shadowRadius: 18, shadowOffset: { width: 0, height: 4 } },
-  sosBtnT: { fontFamily: font.displayBold },
   goalN: { fontFamily: font.displayBold, fontSize: 34, lineHeight: 40 },
 });

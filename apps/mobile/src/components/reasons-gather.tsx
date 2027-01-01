@@ -1,4 +1,5 @@
-/* The person's own reasons gather into their flame (a preview, December 21, 2026: played only from /celebrations in the demo build).
+/* The person's own reasons gather into their flame: in a new person's setup, right after "Who are you doing this for?" (app/setup.tsx,
+   GatherOver), since January 1, 2027, and on /celebrations in the demo build.
    Their reasons are what the fire burns on, so that is what is seen, and nothing has to say it first:
    1. night, the flame burning low on its hill. The reasons come in over it one at a time, in the person's own words;
    2. they hold together for a beat, all lit;
@@ -75,6 +76,47 @@ export function ReasonsGather({ reasons, onDone, button = 'Continue' }: { reason
     if (none) onDone();
   }, [none]); // eslint-disable-line react-hooks/exhaustive-deps
   return none ? null : <Gather picked={picked} onDone={onDone} button={button} />;
+}
+
+/** the same over the page they were picked on: night comes down over it, and as it lifts the next page is already there. onNext is the
+    press of the button (the page under it moves on then); onGone is when nothing of it is left on screen. */
+export function GatherOver({ reasons, onNext, onGone }: { reasons: readonly string[]; onNext: () => void; onGone: () => void }) {
+  const still = useReducedMotion();
+  /* the night, and what stands in it: the night comes first and goes last, so two flames or two buttons never show through each other */
+  const on = useSharedValue(still ? 1 : 0);
+  const inside = useSharedValue(still ? 1 : 0);
+  const left = useRef(false);
+  const [going, setGoing] = useState(false);
+  const gone = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => {
+    if (!still) {
+      on.value = withTiming(1, { duration: 260, easing: OUT });
+      inside.value = withDelay(200, withTiming(1, { duration: 300, easing: OUT }));
+    }
+    return () => void (gone.current && clearTimeout(gone.current));
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const veil = useAnimatedStyle(() => ({ opacity: on.value }));
+  const held = useAnimatedStyle(() => ({ opacity: inside.value }));
+  const done = () => {
+    if (left.current) return;
+    left.current = true;
+    onNext();
+    if (still) return onGone();
+    setGoing(true);
+    inside.value = withTiming(0, { duration: 200, easing: OUT });
+    on.value = withDelay(170, withTiming(0, { duration: 360, easing: BOTH }));
+    gone.current = setTimeout(onGone, 560);
+  };
+  return (
+    <Reanimated.View
+      style={[StyleSheet.absoluteFill, { backgroundColor: NIGHT }, veil]}
+      pointerEvents={going ? 'none' : 'auto'}
+      accessibilityViewIsModal={!going}>
+      <Reanimated.View style={[{ flex: 1 }, held]}>
+        <ReasonsGather reasons={reasons} onDone={done} />
+      </Reanimated.View>
+    </Reanimated.View>
+  );
 }
 
 function Gather({ picked, onDone, button }: { picked: string[]; onDone: () => void; button: string }) {

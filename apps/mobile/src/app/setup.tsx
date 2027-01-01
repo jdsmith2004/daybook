@@ -29,6 +29,7 @@ import {
   obChanges,
   obGoal,
   obHabit,
+  obForReasons,
   obPages,
   obPrefill,
   mithrasProfile,
@@ -72,6 +73,7 @@ import { UnlockSheet } from '@/components/unlocked';
 import { useSos } from '@/lib/sos';
 import { markTourDue } from '@/lib/tour';
 import { mithrasHeld } from '@/lib/mithras';
+import { GatherOver } from '@/components/reasons-gather';
 import { BEAT_BREATH, ToolTimer, type BeatOf } from '@/components/tools/timer';
 import { Icon, T } from '@/components/ui';
 import { ClockWheels } from '@/components/when';
@@ -192,6 +194,11 @@ export default function Setup() {
   const [first, setFirst] = useState(() => !f.redo && f.i === 0 && firstPhase() === 'due');
   const [under, setUnder] = useState(false);
   useEffect(() => () => setFirstPhase('off'), []);
+
+  /* who it is for, drawn into the flame right after it is picked (components/reasons-gather.tsx): once for the same picks, so going Back
+     and on again does not play it twice */
+  const [gather, setGather] = useState<string[] | null>(null);
+  const gathered = useRef('');
 
   const busy = () => Date.now() < until.current;
   const set = (patch: Partial<Flow>) => setF((x) => ({ ...x, ...patch }));
@@ -491,7 +498,22 @@ export default function Setup() {
           />
         </>
       );
-      foot = nextBtn(arr.length ? 'Next' : 'Skip', !arr.length);
+      const mine = pg.id === 'for' && !f.redo ? obForReasons(a) : [];
+      foot =
+        mine.length && mine.join('\n') !== gathered.current ? (
+          <View key="n" style={s.footOne}>
+            <Next
+              label="Next"
+              onPress={() => {
+                if (busy() || gather) return;
+                gathered.current = mine.join('\n');
+                setGather(mine);
+              }}
+            />
+          </View>
+        ) : (
+          nextBtn(arr.length ? 'Next' : 'Skip', !arr.length)
+        );
       break;
     }
     case 'need': {
@@ -900,10 +922,10 @@ export default function Setup() {
   const noBack = i === 0 || f.saved;
   const barLabel = fin ? 'Setup complete' : (f.redo ? 'Redo setup: ' : 'Set up Daybook: ') + 'page ' + (i + 1) + ' of ' + P.length;
   /* under the opening, the page is drawn once its motion is done (drawing it costs frames), and a screen reader hears only the opening */
-  const veil = !!opening;
+  const veil = !!opening || !!gather;
   return (
     <View style={{ flex: 1 }}>
-      {veil && !under ? null : (
+      {opening && !under ? null : (
         <View style={{ flex: 1 }} aria-hidden={veil} accessibilityElementsHidden={veil} importantForAccessibility={veil ? 'no-hide-descendants' : 'auto'}>
           <Shell
             look={look}
@@ -936,6 +958,7 @@ export default function Setup() {
         </View>
       )}
       {opening}
+      {gather ? <GatherOver reasons={gather} onNext={() => go(1)} onGone={() => setGather(null)} /> : null}
       {sosOpen ? (
         <UnlockSheet
           name="SOS"

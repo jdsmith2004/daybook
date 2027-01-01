@@ -18,6 +18,9 @@ were sent: only on a cold open and as the app leaves, so a phone that was delete
    the flame as embers, and it climbs bright (`GatherOver`, `components/reasons-gather.tsx`). Nothing picked, nothing plays; the same picks never play twice.
 5. **The practice ride ends once. Built.** It ended on "You just used SOS.", then again on a sheet over the page it came from. Now the flame, the line and
    "Unlocked: SOS" are one screen (`PracticeDone`), and Next goes straight on to the promise page.
+6. **Welcome back on the day they come back. Built.** Someone away three days was not greeted, and then was the day after, because the rule
+   counted nights not told and last night is never one yet. It now looks only at the days the app was not opened (core `awayBack`), once a day at most.
+7. **The bubble never covers the button it shows. Built.** On a small phone, "Walk it through" was half under its own words the day it unlocked.
 
 ## The order of SOS: the best tools first, and the ones you pass over later (the owner, November 15, 2026; built and merged November 15)
 

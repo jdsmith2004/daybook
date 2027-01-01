@@ -153,7 +153,8 @@ export default function Today() {
   const sos = useSos();
   const due = st && !syncing ? awayBack(snap.days, st, tk) : null;
   const asked = (sos.mem.backAsk && typeof sos.mem.backAsk === 'object' ? sos.mem.backAsk : null) as { from: string; n: number; d: string } | null;
-  const askAgain = !!due && (!asked || asked.from !== due.from);
+  /* once a day at most: filling in a day away changes where the time away starts, and must not open it again */
+  const askAgain = !!due && (!asked || (asked.from !== due.from && asked.d !== tk));
   const [backOpen, setBackOpen] = useState(false);
   /* the Mithras import (lib/mithras.ts) comes first: Welcome back waits until it is done and its moment has closed */
   const miPending = useMithrasPending();

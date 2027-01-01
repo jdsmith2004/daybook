@@ -197,6 +197,7 @@ export function FirstTour({
   const [panelH, setPanelH] = useState(260);
   /* the panel's height as laid out now: a step's words change it, and the page moves by it before the state catches up */
   const panelHRef = useRef(panelH);
+  const laid = useRef(false);
   /* Later was tapped: the flame's last words, over the lit part, before the tour fades out */
   const [bye, setBye] = useState<string | null>(null);
   const [sosAt, setSosAt] = useState<Rect | null>(null);
@@ -261,6 +262,10 @@ export function FirstTour({
       /* wait for this step's words to be laid out, so the page moves by the panel as it really is */
       await new Promise((r) => setTimeout(r, 60));
       if (!live) return;
+      for (let n = 0; n < 12 && !laid.current; n++) {
+        await new Promise((r) => setTimeout(r, 50));
+        if (!live) return;
+      }
       let parts = await find();
       if (!live) return;
       if (!parts.length) {
@@ -304,10 +309,12 @@ export function FirstTour({
   const litRef = useRef(lit);
   litRef.current = lit;
   const lastPull = useRef(0);
+  const pulls = useRef(0);
   useEffect(() => {
     if (!step || !lit || lit.i !== i) return;
     const onPage = step.at.every((k) => k !== 'sos' && k !== 'learn');
     if (!onPage) return;
+    pulls.current = 0;
     let live = true;
     const look = async () => {
       const got = await Promise.all(step.at.map(async (k) => ({ k, r: await rectOf(k, W, H, inset.bottom) })));
@@ -317,12 +324,16 @@ export function FirstTour({
       if (!parts.length || !was || was.i !== i) return;
       const a = union(parts.map((x) => x.r));
       const b = union(was.parts.map((x) => x.r));
-      if (Math.abs(a.x - b.x) < 1.5 && Math.abs(a.y - b.y) < 1.5 && Math.abs(a.w - b.w) < 1.5 && Math.abs(a.h - b.h) < 1.5) return;
-      setLit({ i, parts, follow: true });
       /* out of sight, or under the words: the page brings it back, at most once in a while so it never fights a person's own scroll */
       const room = H - barTop - panelHRef.current - 20;
       const top = inset.top + 56;
       const dy = a.y + a.h > room ? a.y + a.h - room : a.y < top ? a.y - top : 0;
+      if (Math.abs(a.x - b.x) < 1.5 && Math.abs(a.y - b.y) < 1.5 && Math.abs(a.w - b.w) < 1.5 && Math.abs(a.h - b.h) < 1.5) {
+        /* nothing moved, but the words grew after the page was placed (their letters landed late), so they cover part of it: once more,
+           and only twice in a step, since a page already at its end cannot move */
+        if (dy < 2 || pulls.current >= 2) return;
+        pulls.current += 1;
+      } else setLit({ i, parts, follow: true });
       if (dy && Date.now() - lastPull.current > 1500) {
         lastPull.current = Date.now();
         scrollBy(dy);
@@ -516,6 +527,7 @@ export function FirstTour({
           style={[s.panel, above != null ? { top: above } : { bottom: barTop }]}
           onLayout={(e) => {
             panelHRef.current = e.nativeEvent.layout.height;
+            laid.current = true;
             setPanelH(e.nativeEvent.layout.height);
           }}
           pointerEvents="box-none">

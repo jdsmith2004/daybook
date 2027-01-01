@@ -30,12 +30,29 @@ describe('Welcome back', () => {
   it('opens after real days with the app unopened', () => {
     let d: Days = {};
     for (let n = 1; n <= 5; n++) d = core.answerNight(open(d, n), st, day(n), 'free', at(n, 8));
-    /* away from day 6 to day 10, back on day 11 (last night is the morning's to ask); the night of day 5, the last before leaving, was never told either */
-    const due = core.awayBack(d, st, day(11));
-    expect(due).toMatchObject({ from: day(5), to: day(9) });
+    /* away from day 6 to day 10, back on day 11 */
+    expect(core.awayBack(d, st, day(11))).toEqual({ from: day(6), to: day(10) });
     /* a weekend away is not time away: two days unopened never open it */
     let w: Days = {};
     for (const n of [1, 2, 3, 4, 5, 8, 9, 10]) w = open(w, n);
     expect(core.awayBack(w, st, day(10))).toBeNull();
+  });
+
+  it('greets on the day they come back, never the day after', () => {
+    /* setup on day 1, a look on day 3, then back on day 7: three days unopened */
+    let d: Days = open(open({}, 1), 3);
+    expect(core.awayBack(d, st, day(6))).toBeNull();
+    expect(core.awayBack(d, st, day(7))).toEqual({ from: day(4), to: day(6) });
+    /* the same all that day, last night told or not */
+    d = open(d, 7);
+    expect(core.awayBack(d, st, day(7))).toEqual({ from: day(4), to: day(6) });
+    expect(core.awayBack(core.answerNight(d, st, day(7), 'free', at(7, 8)), st, day(7))).not.toBeNull();
+    /* they opened yesterday, so they are not coming back */
+    expect(core.awayBack(d, st, day(8))).toBeNull();
+  });
+
+  it('knows nothing of days from before opens were marked', () => {
+    expect(core.awayBack({}, { ...st, awayFrom: undefined } as typeof st, day(9))).toBeNull();
+    expect(core.awayBack({}, { ...st, awayFrom: day(8) } as typeof st, day(9))).toBeNull();
   });
 });

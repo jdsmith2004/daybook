@@ -18,6 +18,8 @@ export interface NewItem {
   art?: NewArt;
   /** only on an iPhone (the glass tab bar is Apple's own; Android and the web draw their own bar) */
   ios?: boolean;
+  /** only for someone who can claim the free gift right now: it ends, and a later build still carries the words */
+  gift?: boolean;
 }
 
 /** newest version first. Each version names what people would notice most, in the order the page shows them: the first three show,
@@ -33,6 +35,7 @@ export const WHATS_NEW: { v: string; items: NewItem[] }[] = [
         t: 'A gift, for a limited time',
         line: 'Become a lifetime supporter for free: sync, a safe copy of your log and your whole pattern, yours for good. Claim it on Today.',
         art: 'flame',
+        gift: true,
       },
     ],
   },
@@ -177,12 +180,12 @@ export function verCmp(a: string, b: string): number {
 }
 
 /** what was added after `seen`, up to and including `now`: the newest version first, NEW_MAX items at most */
-export function newSince(seen: string, now: string, list = WHATS_NEW, ios = true): NewItem[] {
+export function newSince(seen: string, now: string, list = WHATS_NEW, ios = true, gift = false): NewItem[] {
   return [...list]
     .filter((e) => verCmp(e.v, seen) > 0 && verCmp(e.v, now) <= 0)
     .sort((a, b) => verCmp(b.v, a.v))
     .flatMap((e) => e.items)
-    .filter((x) => ios || !x.ios)
+    .filter((x) => (ios || !x.ios) && (gift || !x.gift))
     .slice(0, NEW_MAX);
 }
 
@@ -199,6 +202,8 @@ export interface NewNear {
   busy: boolean;
   /** an iPhone (or iPad), where the items marked ios belong */
   ios?: boolean;
+  /** the free gift is on and this person can claim it (core giftClaimable) */
+  gift?: boolean;
 }
 
 /** what to do on this open: `keep` records the version with nothing shown, `show` opens the page (and records the version
@@ -211,7 +216,7 @@ export function whatsNew(seen: string | null, now: string, near: NewNear, list =
   if (!near.st) return seen === now ? { k: 'none' } : { k: 'keep' };
   const from = seen ?? NEW_BASE;
   if (verCmp(from, now) >= 0) return seen === now ? { k: 'none' } : { k: 'keep' };
-  const items = newSince(from, now, list, near.ios ?? true);
+  const items = newSince(from, now, list, near.ios ?? true, near.gift ?? false);
   if (!items.length) return { k: 'keep' };
   if (near.busy || near.back || newQuiet(near.days, near.st, near.now, near.sos)) return { k: 'wait' };
   return { k: 'show', items };

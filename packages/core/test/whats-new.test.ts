@@ -96,3 +96,14 @@ it('the first entry leads with the home page, the charts and the glass bar', () 
   expect(core.newSince(core.NEW_BASE, '1.3.1', core.WHATS_NEW, true).map((x) => x.art)).toEqual(['flame', 'chart', 'tabs']);
   expect(core.newSince(core.NEW_BASE, '1.3.1', core.WHATS_NEW, false).map((x) => x.art)).toEqual(['flame', 'chart', 'week']);
 });
+
+it('the free gift is named only while the person can claim it', () => {
+  const gift = core.WHATS_NEW.find((e) => e.v === '1.3.7')!.items[0].t;
+  const titles = (o: Partial<core.NewNear>) => {
+    const r = core.whatsNew('1.3.6', '1.3.8', near(o));
+    return r.k === 'show' ? r.items.map((x) => x.t) : [];
+  };
+  expect(titles({ gift: true })).toContain(gift);
+  expect(titles({ gift: false })).not.toContain(gift);
+  expect(titles({})).not.toContain(gift);
+});

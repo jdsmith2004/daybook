@@ -151,6 +151,10 @@ fix-only build can leave it out. The store's What's New box (step 6) says the sa
   **From 1.3.7 until December 31, 2026** (promotional text changes without a review, so put it back to the line above on
   January 1): `A gift until December 31: become a lifetime supporter for free. Sync, a safe copy of your log and your whole
 pattern, yours for good. No payment, no catch.` (Nothing in it names a former price: Daybook Pattern is not on sale.)
+- **1.3.8** (January 1, 2027; a TestFlight build first, not submitted): a brand new person's first week. The first open as one motion,
+  their reasons feeding the flame in setup, a kinder first morning, one ending to the SOS practice, and Welcome back on the right
+  day. No What's new page for it: nearly all of it is setup, which people updating have done. The 1.3.7 gift line now shows only
+  while the gift can be claimed. The store's What's New text and the listing still need the owner before it is submitted.
 - **What's New in This Version** (1.3.7, December 5, 2026):
 
   > A gift, for a limited time: become a lifetime supporter of Daybook for free. One tap on Today opens sync, a safe copy of

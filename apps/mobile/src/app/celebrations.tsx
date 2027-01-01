@@ -66,13 +66,13 @@ export default function Celebrations() {
       what: 'Dawn: the flame rises from below into a warm sky, the goal’s nights come in one by one.',
       go: () => setWeek((x) => x + 1),
     },
-    /* a preview (December 21, 2026): the live first open still cross-fades, until the owner says otherwise */
+    /* the real first open, live since January 1, 2027 */
     {
       name: 'First open',
       what: 'The real first open, as a new person: the splash flows into the first page, and setup goes on from there.',
       go: () => fresh('/?demo=new'),
     },
-    /* a preview (December 21, 2026): not wired into any live screen until the owner picks where it lives */
+    /* live in setup since January 1, 2027, right after "Who are you doing this for?" (app/setup.tsx) */
     { name: 'Your reasons feed the fire', what: 'Three reasons, drawn into the flame. A tap skips to the end.', go: () => setGather(GATHER.three) },
     { name: 'One reason', what: 'The same moment with a single reason written.', go: () => setGather(GATHER.one) },
     {

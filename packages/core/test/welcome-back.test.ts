@@ -51,6 +51,16 @@ describe('Welcome back', () => {
     expect(core.awayBack(d, st, day(8))).toBeNull();
   });
 
+  it('is not put off by what coming back writes into yesterday', () => {
+    const d = open(open(open({}, 1), 2), 7);
+    /* the hard hours of yesterday are kept as Today opens, before the card has had time to rise */
+    expect(core.awayBack(core.keepHard(d, day(6), 22, at(7, 8)), st, day(7))).toEqual({ from: day(3), to: day(6) });
+    /* the morning reminder opens the morning page first, and last night is told as a slip there */
+    expect(core.awayBack(core.answerNight(d, st, day(7), 'slip', at(7, 8)), st, day(7))).toEqual({ from: day(3), to: day(6) });
+    /* an urge logged yesterday, without Today ever opened, is being here */
+    expect(core.awayBack(core.addEvent(d, day(6), 'rode', '22:00', {}, at(6, 22)).days, st, day(7))).toBeNull();
+  });
+
   it('knows nothing of days from before opens were marked', () => {
     expect(core.awayBack({}, { ...st, awayFrom: undefined } as typeof st, day(9))).toBeNull();
     expect(core.awayBack({}, { ...st, awayFrom: day(8) } as typeof st, day(9))).toBeNull();

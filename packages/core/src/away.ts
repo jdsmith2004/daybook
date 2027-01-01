@@ -255,6 +255,16 @@ export function awayDue(days: Days, st: Settings, tk: DayKey): { from: DayKey; t
   return { from, to: g.to, n, max: Math.min(n, AWAY_MAX), ...(g.away === false ? { away: false as const } : {}) };
 }
 
+/** whether the person was here on that day, and not only Daybook afterwards: opening Today on the way back writes into yesterday by
+    itself (the hard hours that passed, risk.ts keepHard, with their point), and a slip told the next morning lands on the night it was
+    in (mn). Neither is a day they were here. */
+function hereThatDay(d: Days[string] | null | undefined): boolean {
+  if (!d) return false;
+  if (d.checkin || (d.events || []).some((e) => !e.mn)) return true;
+  const filled = (v: unknown) => (Array.isArray(v) ? v.length > 0 : v && typeof v === 'object' ? Object.keys(v).length > 0 : !!v);
+  return Object.entries(d.p || {}).some(([k, v]) => k !== 'hw' && k !== 'c' && filled(v));
+}
+
 /** Welcome back, opened by itself: on the day the person comes back after more than QUIET_GRACE days in a row with the app unopened
     (nothing in them, not even an open), and only on that day. It looks at the unopened days alone, up to and with yesterday, and never
     at which nights were told: counted from the nights, it missed someone back after three days and greeted them the day after instead.
@@ -269,7 +279,7 @@ export function awayBack(days: Days, st: Settings, tk: DayKey): { from: DayKey; 
   const to = addDays(tk, -1);
   let from = tk;
   let n = 0;
-  for (let k = to; k >= first && !presentDay(days[k]); k = addDays(k, -1)) {
+  for (let k = to; k >= first && !hereThatDay(days[k]); k = addDays(k, -1)) {
     from = k;
     n++;
   }

@@ -321,8 +321,10 @@ export const OB_PAGES: ObPage[] = [
   /* a walk-through opens with a hello; a new person starts on the first question, where the flame says hello (the owner,
      November 13, 2026: the welcome page "feels kind of pointless") */
   { id: 'hello', k: 'hello', need: isRedo },
-  /* a new person starts here: the flame says hello and how Daybook helps, one line each for SOS, the lessons and the mornings
-     (the owner, November 13, 2026: "onboarding doesn't explain lessons what sos is ... i don't know how the app is going to help me") */
+  /* a new person starts here: you can be free of this, the flame, big, saying hello, and one button. It had a line each for SOS, the
+     lessons and the mornings (the owner, November 13, 2026: "onboarding doesn't explain lessons what sos is ... i don't know how the app is
+     going to help me"). Most people who left Daybook left it there (stats, January 1, 2027), so the answer now comes as they go: SOS by
+     using it on the sos page, the lessons and the mornings on the promise page (obPromise) and in Today's tour */
   { id: 'how', k: 'how', need: isNew },
   /* what the person is quitting (habit.ts): first, so every word after it is theirs */
   { id: 'habit', k: 'tiles', key: 'habit', list: OB_HABIT, h: 'What are you quitting?', keep: 1 },
@@ -933,7 +935,7 @@ export const obLast = (st: Settings | null, redo: boolean, key: string, list: Ob
     on a one-tap question it answers what was picked. Plain words, no contractions, never shame. */
 const OB_SAY: Record<string, string> = {
   hello: 'Hi. I am your flame. Answer a few quick questions, and tonight is set.',
-  how: 'Hi. I am your flame. Free, private, and here for you at any hour.',
+  how: 'Hi. I am your flame. A few minutes, and tonight is set. Free, and private to you.',
   sos: 'When an urge hits, tap SOS. Try it now, while it is calm. It takes a few seconds.',
   habit: 'Pick the closest one. I can help with each.',
   freq: 'Rough is fine. Only you see this.',

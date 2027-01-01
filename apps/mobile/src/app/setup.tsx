@@ -58,6 +58,7 @@ import Svg, { Circle, Path } from 'react-native-svg';
 
 import { Appear } from '@/components/appear';
 import { SHORT, useFitRoom } from '@/components/fit';
+import { FIRST_FLAME, FIRST_H, FirstOpen } from '@/components/first-open';
 import { Ignition } from '@/components/ignite';
 import { Bubble, FlameSlot } from '@/components/lesson-flame';
 import { Answer, AnswerText, BESIDE, Prog, Question, Shell } from '@/components/lesson-parts';
@@ -76,15 +77,15 @@ import { Icon, T } from '@/components/ui';
 import { ClockWheels } from '@/components/when';
 import { pickBackupText } from '@/lib/backup';
 import { BACKUP_FILES } from '@/lib/backup-files';
-import { track } from '@/lib/events';
+import { sendEventsSoon, track } from '@/lib/events';
 import { buzz } from '@/lib/feel';
+import { firstPhase, setFirstPhase } from '@/lib/first-open';
 import { lessonLook, PAPER_INK, type LookKind } from '@/lib/lesson-look';
 import { NATIVE, useReducedMotion } from '@/lib/motion';
 import { close } from '@/lib/nav';
 import { setNotifyMem, setReminderPrefs, useReminderPrefs } from '@/lib/prefs';
 import { countSetup } from '@/lib/pulse';
 import { allowReminders, remindersOffered } from '@/lib/reminders';
-import { HOW } from '@/lib/setup-how';
 import { setupKeep, setupStored, storeSetup, type SetupFlow } from '@/lib/setup-keep';
 import { SAVE_FAILED, useStore } from '@/lib/store';
 import { useSync } from '@/lib/sync';
@@ -183,7 +184,14 @@ export default function Setup() {
     const now = Date.now();
     track('setup_page', { page: pg.id, secs: pageSince.current ? Math.round((now - pageSince.current) / 1000) : undefined });
     pageSince.current = now;
+    sendEventsSoon();
   }, [f.redo, pg.id]);
+
+  /* a new person's first open: the splash, page 1 and the turn to the first question as one motion, over this page, which keeps everything
+     and turns under it. It is gone once the question stands still (components/first-open.tsx) */
+  const [first, setFirst] = useState(() => !f.redo && f.i === 0 && firstPhase() === 'due');
+  const [under, setUnder] = useState(false);
+  useEffect(() => () => setFirstPhase('off'), []);
 
   const busy = () => Date.now() < until.current;
   const set = (patch: Partial<Flow>) => setF((x) => ({ ...x, ...patch }));
@@ -253,6 +261,7 @@ export default function Setup() {
       true,
     );
     track('setup_done', { page: 'light', secs: pageSince.current ? Math.round((Date.now() - pageSince.current) / 1000) : undefined });
+    sendEventsSoon();
     await replace({ ...snap, settings: obBegin(a, tk) }, ['settings']);
   };
   const saveRedo = async () => {
@@ -335,6 +344,15 @@ export default function Setup() {
     if (growAt > 0) setPulse((x) => x + 1);
   }, [growAt]);
 
+  /* someone who had Daybook before: the quiet links under the first page's button */
+  const returning = (
+    <>
+      {sync.status.k !== 'off' && sync.status.k !== 'on' ? (
+        <TextLink label={sync.status.k === 'busy' ? sync.status.what : 'I already have an account'} onPress={() => sync.signInNow({ why: 'in' })} />
+      ) : null}
+      {BACKUP_FILES ? <TextLink label="I have a backup file" onPress={restore} /> : null}
+    </>
+  );
   let body: ReactNode = null;
   let foot: ReactNode = null;
   switch (pg.k) {
@@ -361,35 +379,23 @@ export default function Setup() {
       break;
     }
     case 'how': {
-      /* the first thing a new person sees: the flame, big and alive, saying hello, and the three ways Daybook helps */
+      /* the first thing a new person sees: that it can end, the flame, big and alive, saying hello, and one button. It used to list the
+         three ways Daybook helps, and most people who left Daybook left it there (stats, January 1, 2027): SOS is shown by using it
+         three pages on, and the lessons and the mornings on the promise page and Today's tour */
       body = (
         <>
-          <Head h="Here is how I help you." />
-          <Talk text={voice} want={want * 0.75} />
-          <View style={s.rows}>
-            {HOW.map(([ic, t, sub], j) => (
-              <Appear key={ic} delay={400 + j * 500} by={12}>
-                <View style={s.row}>
-                  <View style={[s.rowIc, { backgroundColor: c.surface }]}>
-                    <Icon name={ic} size={22} color={ic === 'life' ? c.sos : c.accentText} />
-                  </View>
-                  <View style={{ flex: 1 }}>
-                    <Text style={[s.howT, { color: c.ink }]}>{t}</Text>
-                    <T tone="muted">{sub}</T>
-                  </View>
-                </View>
-              </Appear>
-            ))}
+          <View style={s.head}>
+            <T v="title" style={SHORT ? s.firstShort : s.first} accessibilityRole="header">
+              {FIRST_H}
+            </T>
           </View>
+          <Talk text={voice} want={FIRST_FLAME} />
         </>
       );
       foot = (
         <View key="h" style={[s.footOne, { gap: 2 }]}>
           <Next label="Let us start" onPress={() => !busy() && go(1)} off={false} />
-          {sync.status.k !== 'off' && sync.status.k !== 'on' ? (
-            <TextLink label={sync.status.k === 'busy' ? sync.status.what : 'I already have an account'} onPress={() => sync.signInNow({ why: 'in' })} />
-          ) : null}
-          {BACKUP_FILES ? <TextLink label="I have a backup file" onPress={restore} /> : null}
+          {returning}
         </View>
       );
       break;
@@ -866,38 +872,70 @@ export default function Setup() {
       />
     );
   const fin = f.saved && !f.redo;
+  const opening = first ? (
+    <View style={StyleSheet.absoluteFill}>
+      <FirstOpen
+        onUp={() => setFirstPhase('up')}
+        onOpened={() => setUnder(true)}
+        onTurn={go}
+        onLanded={() => setFirst(false)}
+        onPick={(j) => {
+          const list = P.find((x) => x.id === 'habit')?.list;
+          if (pg.id !== 'habit' || !list) return;
+          setFirst(false);
+          answer('habit', list[j][0], j);
+        }}
+        onSkip={() => {
+          if (pg.id !== 'habit') return;
+          setFirst(false);
+          track('setup_skip', { page: 'habit' });
+          go(1);
+        }}
+        onClose={exit}
+        onSos={() => router.push('/sos')}
+        links={returning}
+      />
+    </View>
+  ) : null;
   const noBack = i === 0 || f.saved;
   const barLabel = fin ? 'Setup complete' : (f.redo ? 'Redo setup: ' : 'Set up Daybook: ') + 'page ' + (i + 1) + ' of ' + P.length;
+  /* under the opening, the page is drawn once its motion is done (drawing it costs frames), and a screen reader hears only the opening */
+  const veil = !!opening;
   return (
     <View style={{ flex: 1 }}>
-      <Shell
-        look={look}
-        level={pg.k === 'grow' ? grow[Math.max(0, growAt)].level : flameLevel}
-        /* before it is lit, the flame is the ember on the lighting page, not the gliding flame */
-        flameOn
-        pulse={pulse}
-        inset={inset}
-        scroll={scroll}
-        fit={fit}
-        bodyKey={pg.id}
-        dir={dir.current}
-        prog={<Prog total={P.length} i={i} all={fin} look={look} label={barLabel} />}
-        onBack={noBack ? undefined : () => !busy() && go(-1)}
-        onClose={fin ? finish : exit}
-        foot={foot}
-        topRight={
-          /* help is one tap away on every page; setup waits underneath, where it was left */
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="SOS. Help with an urge right now. No setup needed. Setup waits for you."
-            onPress={() => router.push('/sos')}
-            style={({ pressed }) => [s.sosPill, { backgroundColor: c.sos, opacity: pressed ? 0.85 : 1 }]}>
-            <Icon name="life" size={17} color={c.sosInk} />
-            <Text style={[s.sosPillT, { color: c.sosInk }]}>SOS</Text>
-          </Pressable>
-        }>
-        {body}
-      </Shell>
+      {veil && !under ? null : (
+        <View style={{ flex: 1 }} aria-hidden={veil} accessibilityElementsHidden={veil} importantForAccessibility={veil ? 'no-hide-descendants' : 'auto'}>
+          <Shell
+            look={look}
+            level={pg.k === 'grow' ? grow[Math.max(0, growAt)].level : flameLevel}
+            /* before it is lit, the flame is the ember on the lighting page, not the gliding flame */
+            flameOn
+            pulse={pulse}
+            inset={inset}
+            scroll={scroll}
+            fit={fit}
+            bodyKey={pg.id}
+            dir={dir.current}
+            prog={<Prog total={P.length} i={i} all={fin} look={look} label={barLabel} />}
+            onBack={noBack ? undefined : () => !busy() && go(-1)}
+            onClose={fin ? finish : exit}
+            foot={foot}
+            topRight={
+              /* help is one tap away on every page; setup waits underneath, where it was left */
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="SOS. Help with an urge right now. No setup needed. Setup waits for you."
+                onPress={() => router.push('/sos')}
+                style={({ pressed }) => [s.sosPill, { backgroundColor: c.sos, opacity: pressed ? 0.85 : 1 }]}>
+                <Icon name="life" size={17} color={c.sosInk} />
+                <Text style={[s.sosPillT, { color: c.sosInk }]}>SOS</Text>
+              </Pressable>
+            }>
+            {body}
+          </Shell>
+        </View>
+      )}
+      {opening}
       {sosOpen ? (
         <UnlockSheet
           name="SOS"
@@ -1046,6 +1084,8 @@ const s = StyleSheet.create({
   growPic: { alignSelf: 'stretch', gap: 10, marginBottom: 14 },
   say: { alignSelf: 'stretch', justifyContent: 'center', minHeight: BESIDE },
   head: { gap: 8, alignSelf: 'stretch' },
+  first: { fontSize: 34, lineHeight: 40 },
+  firstShort: { fontSize: 28, lineHeight: 34 },
   title26: { fontSize: 28, lineHeight: 34 },
   titleShort: { fontSize: 22, lineHeight: 28 },
   p: { fontSize: SHORT ? 15 : 17, lineHeight: SHORT ? 21 : 24 },
@@ -1071,7 +1111,6 @@ const s = StyleSheet.create({
   week: { flexDirection: 'row', justifyContent: 'space-between', alignSelf: 'stretch', paddingHorizontal: 8 },
   dot: { width: 28, height: 28, borderRadius: 14, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
   goalRow: { flexDirection: 'row', alignItems: 'center', gap: 16, paddingVertical: 12 },
-  howT: { fontFamily: font.bodyBold, fontSize: 17, lineHeight: 22 },
   sosBtn: { alignItems: 'center', justifyContent: 'center', shadowOpacity: 0.45, shadowRadius: 18, shadowOffset: { width: 0, height: 4 } },
   sosBtnT: { fontFamily: font.displayBold },
   goalN: { fontFamily: font.displayBold, fontSize: 34, lineHeight: 40 },

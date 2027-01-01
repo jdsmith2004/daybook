@@ -7,6 +7,7 @@ import { InstrumentSans_700Bold } from '@expo-google-fonts/instrument-sans/700Bo
 import { Newsreader_400Regular } from '@expo-google-fonts/newsreader/400Regular';
 import { Newsreader_600SemiBold_Italic } from '@expo-google-fonts/newsreader/600SemiBold_Italic';
 import {
+  LAUNCH_BG,
   nudgeAt,
   nudgeCounts,
   nudgeDue,
@@ -54,11 +55,13 @@ import '@/lib/lesson-text';
 import { useWatchOpens } from '@/lib/day-open';
 import { fetchPromo } from '@/lib/promo';
 import { forgetDrafts } from '@/lib/drafts';
+import { firstPhase } from '@/lib/first-open';
 import { useFlameWidget } from '@/lib/flame-widget';
 import { keepRootState, SHEETS, type NavState } from '@/lib/nav';
 import { NoteCopy } from '@/lib/notes';
 import { setNudgeLog, useNudgeLog, useReminderPrefs, whenPrefsKnown } from '@/lib/prefs';
 import { listenForTaps, onPermission, remindersAllowed, remindersOffered, scheduleNudges, scheduleTrail } from '@/lib/reminders';
+import { setupStored } from '@/lib/setup-keep';
 import { SosProvider, useSos } from '@/lib/sos';
 import '@/lib/setup-keep';
 import { HealthKeeper } from '@/lib/health';
@@ -336,7 +339,8 @@ function Shell() {
   /* the device's own choices (the theme, the lock) are read before the first frame, so nothing is drawn in one look and redrawn in another */
   const [prefs, setPrefs] = useState(false);
   useEffect(() => {
-    whenPrefsKnown().then(() => setPrefs(true));
+    /* and the place kept in setup: a first open plays one way, and coming back to a setup already begun another */
+    Promise.all([whenPrefsKnown(), setupStored]).then(() => setPrefs(true));
   }, []);
   const go = ready && prefs && (fonts || !!fontError);
   /* the first frame lets the splash go (the opening scene, components/launch.tsx, once it has drawn the same picture); when the log
@@ -393,7 +397,6 @@ function Shell() {
             'night',
             'lesson/[id]',
             'lwrite/[n]',
-            'setup',
             'graduated',
             'week',
             'back',
@@ -412,6 +415,17 @@ function Shell() {
           ].map((name) => (
             <Stack.Screen key={name} name={name} options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom', gestureEnabled: false }} />
           ))}
+          {/* setup slides up like the rest, but for a new person's first open: there it is simply under the opening scene, and plays the
+              motion itself (lib/first-open.ts) */}
+          <Stack.Screen
+            name="setup"
+            options={() => ({
+              presentation: 'fullScreenModal',
+              animation: firstPhase() === 'due' ? 'none' : 'slide_from_bottom',
+              gestureEnabled: false,
+              ...(firstPhase() === 'due' ? { contentStyle: { backgroundColor: LAUNCH_BG } } : {}),
+            })}
+          />
           {/* writing in the journal fades in over its tab, and moves itself (components/journal-page.tsx) */}
           <Stack.Screen name="write" options={{ presentation: 'transparentModal', animation: 'none', contentStyle: { backgroundColor: 'transparent' } }} />
           {/* the sheets: one thing, over everything */}

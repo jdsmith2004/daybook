@@ -71,7 +71,9 @@ if (typeof window !== 'undefined') {
             promoQ === 'ended' ? { until: at - 3600_000, last: new RealDate(at - 3600_000 - 6 * 3600_000).toISOString().slice(0, 10) } : PROMO_FIRST,
           ),
         };
-  Object.defineProperty(window, 'localStorage', { value: new Mem({ ...demo, ...promo, 'daybook.seenVersion': seen }), configurable: true });
+  /* ?demo=new: nobody yet, so the app opens as it does for a new person, setup and all, kept in memory only (a reload starts over) */
+  const start = q.get('demo') === 'new' ? {} : { ...demo, ...promo, 'daybook.seenVersion': seen };
+  Object.defineProperty(window, 'localStorage', { value: new Mem(start), configurable: true });
   Object.defineProperty(window, 'sessionStorage', { value: new Mem({}), configurable: true });
 
   /* the clock: the demo moment, moving on from there as the page runs (so animations and timers still work) */

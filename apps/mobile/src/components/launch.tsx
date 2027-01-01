@@ -11,6 +11,7 @@
      1150  It flies: it travels and shrinks to its home on Today's sky, eased in and out. Under it, Today's sky shows first, then the
            rest of the page. If the person's flame is another form, it becomes that form on the way.
      1620  It lands: Today's own flame takes over in the same place, and the scene is gone by 1760.
+   A new person's first open (`first`): the still picture holds until the setup has drawn the same one, then the scene is simply gone.
    The plain cross-fade (lib/launch.ts, `fade`): the still picture holds a beat, then everything fades through to the app.
    A tap on the scene cannot do anything; it is over in under two seconds. */
 import { bigFigureAt, LAUNCH_BG, LAUNCH_LEVEL, LAUNCH_W, launchFlameSvg } from '@daybook/core';
@@ -27,8 +28,11 @@ import { BigFlame } from '@/components/big-flame';
 import { knock } from '@/lib/feel';
 import { LAUNCH_SLOW, launchDue, launchPlayed, setLaunchPhase, useFlameSpot, type LaunchKind } from '@/lib/launch';
 import { useReducedMotion } from '@/lib/motion';
+import { setFirstPhase, useFirstPhase } from '@/lib/first-open';
 import { getLockPref } from '@/lib/prefs';
+import { setupKeep } from '@/lib/setup-keep';
 import { useStore } from '@/lib/store';
+import { useSync } from '@/lib/sync';
 
 /* the beats, in ms from the first frame (stretched on the web by ?slow=, lib/launch.ts, to look at it frame by frame) */
 const Z = LAUNCH_SLOW;
@@ -46,6 +50,8 @@ const HOLD = Platform.OS === 'web';
 /** how long the flame waits for Today to say where its home is before the scene gives up and fades instead (on the web, the
     wait for Today's code to arrive, which a slow phone needs) */
 const SPOT_WAIT = (HOLD ? 8000 : 1900) * Z;
+/** how long the picture holds for a new person's setup to come up before the scene fades instead */
+const FIRST_WAIT = (HOLD ? 9000 : 4000) * Z;
 /* the cross-fade */
 const FADE_AT = 420 * Z;
 const FADE_MS = 360 * Z;
@@ -71,8 +77,11 @@ function Scene({ onDone }: { onDone: () => void }) {
   /* decided once, as the scene starts: the morph needs Today in front with nothing over it */
   const kind = useRef<LaunchKind | null>(null);
   if (kind.current === null) {
-    const morph = !!snap.settings && (path === '/' || path === '') && !getLockPref() && !reduce;
-    kind.current = morph ? 'morph' : 'fade';
+    const home = (path === '/' || path === '') && !getLockPref();
+    const morph = home && !!snap.settings && !reduce;
+    const first = home && !snap.settings && !(setupKeep.flow && setupKeep.flow.i > 0);
+    kind.current = morph ? 'morph' : first ? 'first' : 'fade';
+    if (first) setFirstPhase('due');
     launchPlayed();
     setLaunchPhase(morph ? 'wait' : 'done');
   }
@@ -125,6 +134,7 @@ function Scene({ onDone }: { onDone: () => void }) {
   const begun = begunRef.current;
   useEffect(() => {
     if (!begun) return;
+    if (kind.current === 'first') return;
     if (kind.current !== 'morph') {
       const t = fadeOut(FADE_AT);
       return () => clearTimeout(t);
@@ -143,6 +153,26 @@ function Scene({ onDone }: { onDone: () => void }) {
     return () => ts.forEach(clearTimeout);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [begun]);
+
+  /* a new person's first open: the setup has drawn this same picture, so the scene goes with nothing to see. Someone signed in stays
+     on the page before setup (components/welcome.tsx), and a setup that does not come is not waited for: the scene fades. */
+  const firstAt = useFirstPhase();
+  const sync = useSync();
+  const inAccount = sync.loaded && sync.status.k !== 'off' && sync.status.k !== 'out';
+  useEffect(() => {
+    if (kind.current !== 'first') return;
+    if (firstAt === 'up') return onDone();
+    if (firstAt === 'off') return;
+    const t = setTimeout(
+      () => {
+        setFirstPhase('off');
+        timers.current.push(fadeOut(0));
+      },
+      inAccount ? FADE_AT : FIRST_WAIT,
+    );
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [firstAt, inAccount]);
 
   /* the flight, once Today has said where the flame's home is (and the wake has had its moment) */
   const flown = useRef(false);

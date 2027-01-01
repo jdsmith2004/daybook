@@ -1,5 +1,17 @@
 # What is planned next
 
+## A new person, from the first open to the end of the first week (the owner, January 1, 2027: most people who download it leave right away)
+
+**What the numbers and the walks said (January 1, 2027; 21 people, so small numbers).** Of 14 phones with no account, 9 stopped on setup's first page, none of
+12 iPhones finished setup, lesson 1 was opened three times and never finished, and 1 of 14 came back the next day. Part of the first number is the way events
+were sent: only on a cold open and as the app leaves, so a phone that was deleted in the middle looked like it stopped on page one.
+
+1. **The first open is one motion, and page one is hope, not a list. Built.** The splash's flame wakes, the night flows up, and the first page is "You can be
+   free of this.", the flame, big, and one button. "Let us start" turns to the first question with no cut (`components/first-open.tsx` over `app/setup.tsx`,
+   `lib/first-open.ts`). SOS, sign in, a backup file and the X work from the first moment. The three "how I help" lines are gone from page one: SOS is learned
+   by using it three pages on, the lessons and the mornings are on the promise page and in Today's tour. `/?demo=new` opens the demo as a new person.
+2. **Events go out during setup. Built** (`sendEventsSoon`), so the report says where people really stop.
+
 ## The order of SOS: the best tools first, and the ones you pass over later (the owner, November 15, 2026; built and merged November 15)
 
 The owner: "We should have it in the optimal order of the best tools to help. And then if they skip a tool often, then we

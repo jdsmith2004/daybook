@@ -201,6 +201,17 @@ export async function sendEvents() {
   }
 }
 
+let soon: ReturnType<typeof setTimeout> | null = null;
+/** during setup what waits goes out a few seconds after each page, several pages together: someone who deletes the app in the middle of
+    setup never leaves it in a way that sends, and the report then said they stopped on a page they had long passed */
+export function sendEventsSoon() {
+  if (!eventsOffered || soon) return;
+  soon = setTimeout(() => {
+    soon = null;
+    sendEvents();
+  }, 5000);
+}
+
 /** in the root layout: the app opened (cold the first time), and left with how long it was open; what waits goes out as the
     app leaves, and while it is open at most every few hours */
 export function useKeepEvents(ready: boolean) {

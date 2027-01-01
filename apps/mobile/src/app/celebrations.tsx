@@ -8,7 +8,6 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Earned } from '@/components/earned';
-import { FirstOpen } from '@/components/first-open';
 import { LessonFinish } from '@/components/lesson-finish';
 import { ReasonsGather } from '@/components/reasons-gather';
 import { Text } from '@/components/text';
@@ -39,7 +38,6 @@ export default function Celebrations() {
   const [n, setN] = useState(0);
   const [lesson, setLesson] = useState(0);
   const [week, setWeek] = useState(0);
-  const [first, setFirst] = useState(0);
   const [gather, setGather] = useState<string[] | null>(null);
   const st = snap.settings;
   if (!ON || !st) return <Redirect href="/" />;
@@ -54,7 +52,7 @@ export default function Celebrations() {
      and its What is new page would come first); graduation needs the graduated demo person, so it loads fresh */
   const open = (path: string) => router.push(path as never);
   const fresh = (path: string) => {
-    if (typeof window !== 'undefined') window.location.href = path + '&motion=1';
+    if (typeof window !== 'undefined') window.location.href = (/^\/demo(\/|$)/.test(window.location.pathname) ? '/demo' : '') + path + '&motion=1';
   };
   const rows: { name: string; what: string; go: () => void }[] = [
     {
@@ -71,8 +69,8 @@ export default function Celebrations() {
     /* a preview (December 21, 2026): the live first open still cross-fades, until the owner says otherwise */
     {
       name: 'First open',
-      what: 'A new person opens Daybook: the splash flows into the first page, then press Let us start.',
-      go: () => setFirst((x) => x + 1),
+      what: 'The real first open, as a new person: the splash flows into the first page, and setup goes on from there.',
+      go: () => fresh('/?demo=new'),
     },
     /* a preview (December 21, 2026): not wired into any live screen until the owner picks where it lives */
     { name: 'Your reasons feed the fire', what: 'Three reasons, drawn into the flame. A tap skips to the end.', go: () => setGather(GATHER.three) },
@@ -156,11 +154,6 @@ export default function Celebrations() {
             look="dawn"
             marks={7}
           />
-        </View>
-      ) : null}
-      {first ? (
-        <View style={StyleSheet.absoluteFill}>
-          <FirstOpen key={'f' + first} onDone={() => setFirst(0)} />
         </View>
       ) : null}
       {gather ? (

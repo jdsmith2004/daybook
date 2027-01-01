@@ -1,5 +1,5 @@
-/* A new person's first open, as one unbroken motion (a preview, December 21, 2026: played only from /celebrations in the demo build;
-   the live first open still cross-fades, components/launch.tsx). The owner sent a login screen where nothing ever cuts: "Could you
+/* A new person's first open, as one unbroken motion (live since January 1, 2027: it lies over the setup's own first two pages,
+   app/setup.tsx, and is gone once the first question stands still; /celebrations plays it alone). The owner sent a login screen where nothing ever cuts: "Could you
    make me an animation this smooth for the app?" What makes it so is not its look but that everything belongs to one move, the parts
    overlap, and what two screens share travels between them. In Daybook's own night:
    1. the splash, the flame asleep (the same drawing, so there is no seam), comes alive and opens its eyes;
@@ -9,8 +9,8 @@
       leave with the wave and the question comes in behind it. The top line never moves. Back runs it the other way.
    Everything reads one of two clocks in ms, `t` for the opening and `q` for the page turn, so nothing can drift apart, a tap can
    hurry it, and Back is the same motion in reverse. Only transforms and opacity move. Reduce Motion: the page fades in, and the
-   pages cross-fade. Nothing is saved: an answer ends the preview. */
-import { LAUNCH_BG, LAUNCH_LEVEL, LAUNCH_W, launchFlameSvg, OB_HABIT, obPages, obSay } from '@daybook/core';
+   pages cross-fade. It keeps nothing: the setup under it turns with it, and every answer and link is the setup's own. */
+import { LAUNCH_BG, LAUNCH_LEVEL, LAUNCH_W, launchFlameSvg, OB_HABIT, obPages, obReply, obSay } from '@daybook/core';
 import { LinearGradient } from 'expo-linear-gradient';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
@@ -29,7 +29,6 @@ import { Icon, T } from '@/components/ui';
 import { buzz } from '@/lib/feel';
 import { lessonLook, type Look } from '@/lib/lesson-look';
 import { useReducedMotion } from '@/lib/motion';
-import { HOW } from '@/lib/setup-how';
 import { font, PaletteOverride, useTheme } from '@/lib/theme';
 
 /* the opening, in ms */
@@ -74,7 +73,38 @@ const STARS: [number, number, number][] = [
 
 type Spot = { x: number; y: number; size: number };
 
-export function FirstOpen({ onDone }: { onDone: () => void }) {
+/** page 1's words, here and in the setup's own first page under it */
+export const FIRST_H = 'You can be free of this.';
+/** how big the flame wants to stand on page 1 */
+export const FIRST_FLAME = SHORT ? 320 : 440;
+
+export function FirstOpen({
+  onUp,
+  onOpened,
+  onTurn,
+  onLanded,
+  onPick,
+  onSkip,
+  onClose,
+  onSos,
+  links,
+}: {
+  /** its first picture, the splash's own, is drawn */
+  onUp?: () => void;
+  /** page 1 stands still: the setup can be drawn under it */
+  onOpened?: () => void;
+  /** the page turns: 1 to the question, -1 back */
+  onTurn?: (d: 1 | -1) => void;
+  /** the question stands still, just as the setup under it draws it */
+  onLanded?: () => void;
+  /** an answer, by its place, pressed before that */
+  onPick: (j: number) => void;
+  onSkip: () => void;
+  onClose: () => void;
+  onSos?: () => void;
+  /** the quiet links under "Let us start": sign in, a backup file */
+  links?: ReactNode;
+}) {
   const { width: w, height: h } = useWindowDimensions();
   const inset = useSafeAreaInsets();
   const base = useTheme();
@@ -103,23 +133,28 @@ export function FirstOpen({ onDone }: { onDone: () => void }) {
   const [room2, setRoom2] = useState<{ y: number; h: number } | null>(null);
   const [tall, setTall] = useState(0);
   const said = room2 ? Math.max(0, (room2.h - (tall + BESIDE - 12)) / 2) : 0;
-  const a: Spot = room1 ? { x: w / 2, y: top + room1.y + room1.h / 2, size: Math.min(SHORT ? 190 : 270, room1.h * 1.9) } : { x: w / 2, y: h / 2, size: 200 };
+  const a: Spot = room1 ? { x: w / 2, y: top + room1.y + room1.h / 2, size: Math.min(FIRST_FLAME, room1.h * 1.9) } : { x: w / 2, y: h / 2, size: 200 };
   const b: Spot = room2
     ? { x: left + col - BESIDE / 2, y: top + room2.y + Math.min(said + tall - 12, Math.max(0, room2.h - BESIDE)) + BESIDE / 2, size: BESIDE * 1.9 }
     : a;
   const placed = !!room1 && !!room2 && tall > 0;
 
+  const settled = () => {
+    setOpened(true);
+    onOpened?.();
+  };
   /* the opening begins once the page knows where its flame goes */
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   useEffect(() => {
     if (!placed) return;
+    requestAnimationFrame(() => requestAnimationFrame(() => onUp?.()));
     const at = (ms: number, f: () => void) => timers.current.push(setTimeout(f, ms));
     if (still) {
       setAsleep(false);
       t.value = withTiming(END, { duration: 360 });
       at(360, () => {
         setReady(true);
-        setOpened(true);
+        settled();
       });
     } else {
       t.value = withTiming(END, { duration: END, easing: Easing.linear });
@@ -129,7 +164,7 @@ export function FirstOpen({ onDone }: { onDone: () => void }) {
         buzz('tick');
       });
       at(READY, () => setReady(true));
-      at(END, () => setOpened(true));
+      at(END, settled);
     }
     return () => {
       timers.current.forEach(clearTimeout);
@@ -146,16 +181,23 @@ export function FirstOpen({ onDone }: { onDone: () => void }) {
     t.value = withTiming(END, { duration: 320, easing: Easing.out(Easing.quad) });
     setAsleep(false);
     setReady(true);
-    timers.current.push(setTimeout(() => setOpened(true), 340));
+    timers.current.push(setTimeout(settled, 340));
   };
+  const landing = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => void (landing.current && clearTimeout(landing.current)), []);
   const turn = (to: 0 | 1) => {
     if (!ready || to === page) return;
     /* pressed before the last words have settled: they finish on their way out */
     if (!opened) {
+      timers.current.forEach(clearTimeout);
       t.value = withTiming(END, { duration: 200 });
-      setOpened(true);
+      settled();
     }
+    buzz('tap');
     setPage(to);
+    onTurn?.(to ? 1 : -1);
+    if (landing.current) clearTimeout(landing.current);
+    landing.current = to && onLanded ? setTimeout(onLanded, (still ? 260 : TURN) + 60) : null;
     q.value = withTiming(to ? TURN : 0, { duration: still ? 260 : TURN, easing: Easing.linear });
   };
 
@@ -213,29 +255,19 @@ export function FirstOpen({ onDone }: { onDone: () => void }) {
         {/* the first page */}
         <View pointerEvents={ready && page === 0 ? 'box-none' : 'none'} {...hide(page !== 0)} style={[s.col, { left, width: col, top, bottom: foot }]}>
           <Ride t={t} q={q} at={FLOW + 500} gone={0} still={still}>
-            <T v="title" style={SHORT ? s.titleShort : s.title} accessibilityRole="header">
-              Here is how I help you.
+            <T v="title" style={SHORT ? s.firstShort : s.first} accessibilityRole="header">
+              {FIRST_H}
             </T>
           </Ride>
           <Ride t={t} q={q} at={FLOW + 580} gone={50} still={still}>
             <Bubble text={obSay('how') || ''} />
           </Ride>
           <View style={s.room} onLayout={(e) => setRoom1({ y: e.nativeEvent.layout.y, h: e.nativeEvent.layout.height })} />
-          <View style={s.rows}>
-            {HOW.map(([ic, name, sub], i) => (
-              <Ride key={ic} t={t} q={q} at={FLOW + 640 + i * 70} gone={100 + i * 45} still={still} style={s.row}>
-                <View style={[s.rowIc, { backgroundColor: c.surface }]}>
-                  <Icon name={ic} size={22} color={ic === 'life' ? c.sos : c.accentText} />
-                </View>
-                <View style={{ flex: 1 }}>
-                  <Text style={[s.howT, { color: c.ink }]}>{name}</Text>
-                  <T tone="muted">{sub}</T>
-                </View>
-              </Ride>
-            ))}
-          </View>
-          <Ride t={t} q={q} at={FLOW + 760} gone={220} still={still}>
-            <Next label="Let us start" onPress={() => turn(1)} off={false} />
+          <Ride t={t} q={q} at={FLOW + 660} gone={120} still={still}>
+            <View style={{ gap: 2 }}>
+              <Next label="Let us start" onPress={() => turn(1)} off={false} />
+              {links}
+            </View>
           </Ride>
         </View>
 
@@ -247,23 +279,37 @@ export function FirstOpen({ onDone }: { onDone: () => void }) {
             </T>
           </Ride>
           <View style={s.room} onLayout={(e) => setRoom2({ y: e.nativeEvent.layout.y, h: e.nativeEvent.layout.height })}>
-            <View style={{ position: 'absolute', left: 0, top: said, width: col - BESIDE + 8 }} onLayout={(e) => setTall(e.nativeEvent.layout.height)}>
+            {/* the room is as tall as the longest thing the flame can say to an answer, as on the page under it (Question), so nothing moves */}
+            {OB_HABIT.map((x) => (
+              <View
+                key={x[0]}
+                style={[s.ghost, { width: col - BESIDE + 8 }]}
+                onLayout={(e) => {
+                  const y = e.nativeEvent.layout.height;
+                  setTall((v) => Math.max(v, y));
+                }}
+                pointerEvents="none"
+                {...hide(true)}>
+                <Bubble text={obReply('habit', x[0]) || ''} tail="right" />
+              </View>
+            ))}
+            <View style={{ position: 'absolute', left: 0, top: said, width: col - BESIDE + 8 }}>
               <Ride q={q} at={400} still={still}>
                 <Bubble text={obSay('habit') || ''} tail="right" />
               </Ride>
             </View>
           </View>
-          <View style={{ gap: 8 }}>
+          <View style={{ gap: 8, paddingTop: 10, marginBottom: 4 }}>
             {OB_HABIT.map((x, i) => (
               <Ride key={x[0]} q={q} at={440 + i * 55} still={still}>
-                <Answer sel={false} right={false} onPress={onDone}>
+                <Answer sel={false} right={false} onPress={() => onPick(i)}>
                   <AnswerText right={false}>{x[1]}</AnswerText>
                 </Answer>
               </Ride>
             ))}
           </View>
           <Ride q={q} at={640} still={still}>
-            <Ghost label="Skip this question" onPress={onDone} />
+            <Ghost label="Skip this question" onPress={onSkip} />
           </Ride>
         </View>
 
@@ -280,7 +326,8 @@ export function FirstOpen({ onDone }: { onDone: () => void }) {
           y={inset.top + 8}
           still={still}
           onBack={() => turn(0)}
-          onClose={onDone}
+          onClose={onClose}
+          onSos={onSos}
           on={ready}
         />
       </View>
@@ -288,7 +335,11 @@ export function FirstOpen({ onDone }: { onDone: () => void }) {
   );
 }
 
-const hide = (off: boolean) => ({ accessibilityElementsHidden: off, importantForAccessibility: off ? ('no-hide-descendants' as const) : ('auto' as const) });
+const hide = (off: boolean) => ({
+  'aria-hidden': off,
+  accessibilityElementsHidden: off,
+  importantForAccessibility: off ? ('no-hide-descendants' as const) : ('auto' as const),
+});
 
 /** one long wave of night. It comes from below (or from the right, `side`) and goes on until it covers the screen. The last of a run
     carries the sky of the page it brings (`look`): its gradient and its stars. */
@@ -438,6 +489,7 @@ function TopLine({
   still,
   onBack,
   onClose,
+  onSos,
   on,
 }: {
   t: SharedValue<number>;
@@ -452,6 +504,7 @@ function TopLine({
   still: boolean;
   onBack: () => void;
   onClose: () => void;
+  onSos?: () => void;
   on: boolean;
 }) {
   const c = one.c;
@@ -477,10 +530,14 @@ function TopLine({
           <Icon name="back" color={c.ink} />
         </Pressable>
       </Reanimated.View>
-      <View style={[s.sos, { backgroundColor: c.sos }]}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="SOS. Help with an urge right now. No setup needed. Setup waits for you."
+        onPress={onSos}
+        style={({ pressed }) => [s.sos, { backgroundColor: c.sos, opacity: pressed ? 0.85 : 1 }]}>
         <Icon name="life" size={17} color={c.sosInk} />
         <Text style={[s.sosT, { color: c.sosInk }]}>SOS</Text>
-      </View>
+      </Pressable>
       <Pressable accessibilityRole="button" accessibilityLabel="Close" onPress={onClose} style={[s.x, { backgroundColor: c.scBtn }]}>
         <Icon name="x" color={c.ink} />
       </Pressable>
@@ -495,12 +552,11 @@ const s = StyleSheet.create({
   flame: { position: 'absolute', left: 0, top: 0, width: LAUNCH_W, height: LAUNCH_W },
   col: { position: 'absolute', gap: 12 },
   room: { flexGrow: 1, flexShrink: 1, flexBasis: 0, minHeight: 60 },
+  ghost: { position: 'absolute', left: 0, top: 0, opacity: 0 },
+  first: { fontSize: 34, lineHeight: 40 },
+  firstShort: { fontSize: 28, lineHeight: 34 },
   title: { fontSize: 28, lineHeight: 34 },
   titleShort: { fontSize: 22, lineHeight: 28 },
-  rows: { gap: SHORT ? 8 : 14, marginBottom: 4 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 14 },
-  rowIc: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
-  howT: { fontFamily: font.bodyBold, fontSize: 17, lineHeight: 22 },
   top: { position: 'absolute', flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44 },
   back: { position: 'absolute', left: 0, top: 0 },
   x: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },

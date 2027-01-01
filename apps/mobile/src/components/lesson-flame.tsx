@@ -102,8 +102,10 @@ export function FlameSlot({ size, min = 96, side, style, children }: { size: num
     if (!root || !ref.current) return;
     ref.current.measureLayout(root, (x, y, w, h) => stage!.place({ x, y, w, h, size, side }));
   };
-  /* a pick moves the flame aside with no change in the room's size, so no layout comes: ask again */
-  useEffect(measure, [size, side]); // eslint-disable-line react-hooks/exhaustive-deps
+  /* a pick moves the flame aside with no change in the room's size, so no layout comes: ask again. Nor does one come on the web when only
+     its place changes (the words above it turned out taller), and the flame stood over the words there */
+  const at = style?.top;
+  useEffect(measure, [size, side, at]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <View ref={ref} onLayout={measure} style={[s.slot, { minHeight: min }, style]}>
       {children}

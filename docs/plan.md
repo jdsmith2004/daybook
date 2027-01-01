@@ -11,6 +11,9 @@ were sent: only on a cold open and as the app leaves, so a phone that was delete
    `lib/first-open.ts`). SOS, sign in, a backup file and the X work from the first moment. The three "how I help" lines are gone from page one: SOS is learned
    by using it three pages on, the lessons and the mornings are on the promise page and in Today's tour. `/?demo=new` opens the demo as a new person.
 2. **Events go out during setup. Built** (`sendEventsSoon`), so the report says where people really stop.
+3. **The first morning back keeps the first night. Built.** Someone who came back the day after setup was told "Counting now starts" that morning, so the night
+   they had just been through "does not count", and that their fire would burn lower tomorrow. Now the night of setup stays theirs (`startFromLog`), the day of
+   setup counts as tending the fire (`flame-low.ts`), and one day reads "1 day with no slip", not "1 of the last 1 day". The stakes start the day after.
 
 ## The order of SOS: the best tools first, and the ones you pass over later (the owner, November 15, 2026; built and merged November 15)
 

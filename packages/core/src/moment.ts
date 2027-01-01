@@ -243,6 +243,7 @@ export function standRow(days: Days, st: Settings, reviews: Reviews, tk: DayKey,
   const t = todayMeasure(days, st, tk);
   if (t && t.k === 'week') {
     if (t.of === 'Day 1 is today') return row('Day 1', 'is today');
+    if (t.of === 'day with no slip') return row('1 day', 'with no slip');
     if (t.of === 'Today counts') return row('Today counts', 'a fresh day');
     const m = /^of the last (\d+) days? with no slip$/.exec(t.of);
     const first = st.day1 && m && diffDays(tk, st.day1) <= +m[1];

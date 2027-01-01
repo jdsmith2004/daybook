@@ -43,7 +43,7 @@ export interface FireLow {
   tell?: boolean;
 }
 
-/** whether the person did their part on a day: anything that earns points, a tool, a talk-through or a feeling named */
+/** whether the person did their part on a day: anything that earns points, a tool, a talk-through or a feeling named. */
 export function partDone(days: Days, st: Settings, k: DayKey): boolean {
   const d = days[k];
   if (!d) return false;
@@ -51,6 +51,10 @@ export function partDone(days: Days, st: Settings, k: DayKey): boolean {
   const p = d.p;
   return !!p && ((p.tl?.length ?? 0) > 0 || (p.tt?.length ?? 0) > 0 || (p.fe?.length ?? 0) > 0);
 }
+
+/** the same, as the fire sees it: the day they went through setup (fw) counts, since they made their plan and lit the fire that night. The
+    morning after never opens on "Your fire burns lower tomorrow"; from the next day on it does. */
+const tended = (days: Days, st: Settings, k: DayKey): boolean => k === st.fw || partDone(days, st, k);
 
 /** where the fire's memory starts: the start of the log, or the day a Mithras journal first came over (mithras.ts), when that is later.
     The days an import brings are a record of work done somewhere else: the weeks between Mithras and Daybook are never days the
@@ -91,7 +95,7 @@ function toldThatDay(days: Days, st: Settings, k: DayKey): boolean {
 /** the heat after day k, from the heat before it. past: k is over, so a night not told before it counts against it. */
 function heatAfter(days: Days, st: Settings, tk: DayKey, k: DayKey, v: number, past: boolean): number {
   if (toldThatDay(days, st, k)) return 0;
-  if (partDone(days, st, k)) {
+  if (tended(days, st, k)) {
     const y = addDays(k, -1);
     const untold = past && y >= st.start && dayUntold(days, st, y, tk);
     return Math.min(HEAT_CAP, Math.round(v / 2) + (untold ? 1 : 0));
@@ -103,7 +107,7 @@ function fireTruth(days: Days, st: Settings, tk: DayKey, nowMs: number): FireLow
   let v = 0;
   for (let i = back; i >= 1; i--) v = heatAfter(days, st, tk, addDays(tk, -i), v, true);
   let idle = 0;
-  while (idle < back && !partDone(days, st, addDays(tk, -1 - idle)) && !toldThatDay(days, st, addDays(tk, -1 - idle))) idle++;
+  while (idle < back && !tended(days, st, addDays(tk, -1 - idle)) && !toldThatDay(days, st, addDays(tk, -1 - idle))) idle++;
   let untold = 0;
   while (untold < back && dayUntold(days, st, addDays(tk, -1 - untold), tk)) untold++;
   const tell = dayUntold(days, st, addDays(tk, -1), tk);
@@ -126,11 +130,11 @@ export function fireLow(days: Days, st: Settings | null, tk: DayKey, nowMs: numb
   /* the days before today with nothing done, back to the start */
   const back = Math.min(LOOK_BACK, diffDays(tk, fireStart(st)));
   let idle = 0;
-  while (idle < back && !partDone(days, st, addDays(tk, -1 - idle))) idle++;
+  while (idle < back && !tended(days, st, addDays(tk, -1 - idle))) idle++;
   const at = lastSlipMs(days, st, tk);
   const fresh = at != null && nowMs - Math.min(at, nowMs) < SLIP_HOURS * 36e5;
   const before = fresh ? 0 : stepOf(idle);
-  if (partDone(days, st, tk)) return { step: 0, low: 0, idle: 0, was: before, warn: false };
+  if (tended(days, st, tk)) return { step: 0, low: 0, idle: 0, was: before, warn: false };
   return { step: before, low: LOW_OF[before], idle, was: before, warn: !fresh && idle === LOW_AT[0] - 1 };
 }
 

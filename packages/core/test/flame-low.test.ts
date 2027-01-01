@@ -21,6 +21,19 @@ describe('what counts as drifting', () => {
     expect(at('2026-10-02')).toMatchObject({ step: 3 });
   });
 
+  it('the day of setup counts: the fire was lit that night, so the next morning brings no warning, and the one after does', () => {
+    for (const day1 of ['2026-10-19', '2027-01-04']) {
+      const me = core.normSettings({ start: day1, day1, fw: day1, cleanMode: 'gentle' });
+      const on = (n: number) => {
+        const k = core.addDays(day1, n);
+        return core.fireLow({}, me, k, new Date(k + 'T09:00:00').getTime());
+      };
+      expect(on(1)).toMatchObject({ step: 0, warn: false });
+      expect(on(2)).toMatchObject({ step: 0, warn: true });
+      expect(on(3).step).toBeGreaterThan(0);
+    }
+  });
+
   it('opening the app is not doing your part', () => {
     const d = opened(lessons(['2026-10-17']), ['2026-10-18', '2026-10-19']);
     expect(core.fireLow(d, st, tk, now).step).toBe(1);

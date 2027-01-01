@@ -86,6 +86,12 @@ describe('the log starts with the first entry', () => {
     expect(startFromLog({}, st, tk)).toBe(null);
     expect(startFromLog(log(), normSettings({ start: '2026-10-17', day1: '2026-10-18' }), tk)).toBe(null);
   });
+  it('back the morning after setup keeps the first night, and a first entry later than that still moves the start', () => {
+    const me = normSettings({ start: '2026-10-16', day1: '2026-10-16', fw: '2026-10-16' });
+    expect(startFromLog(log(), me, tk)).toBe(null);
+    const gone = normSettings({ start: '2026-10-15', day1: '2026-10-15', fw: '2026-10-15' });
+    expect(startFromLog(log(), gone, tk)!.st.start).toBe('2026-10-17');
+  });
   it('dates picked by hand stay put', () => {
     const d1 = setDate(st, 'day1', '2026-10-12').st;
     expect(d1.d1Hand).toBe('2026-10-12');

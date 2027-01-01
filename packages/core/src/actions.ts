@@ -219,10 +219,13 @@ export { firstLog, loggedDay, logStart } from './log-start';
     logged is not a slip), but only once the person is logging: blank days before the first log were never tracked, so they
     must not show as clean days, a first stretch, or a pattern. The tracking start moves to the first log, and so do a
     Day 1 and a step-down start that came before it, once, with a note. Dates picked by hand stay where they were put.
-    Null when there is nothing to move. */
+    Null when there is nothing to move. Setup lights the flame on "tonight is night one", so someone back the very next day keeps
+    that first night: the log starts where they started (it moved to the next morning, with a note that the night before "does not
+    count", said to a person who had just come back to tell it). */
 export function startFromLog(days: Days, st: Settings, tk: DayKey): Change | null {
   const k0 = firstLog(days);
   if (!k0 || k0 > tk || st.start >= k0 || st.startHand === st.start) return null;
+  if (st.fw === st.start && k0 === addDays(st.start, 1)) return null;
   /* a Day 1 picked by hand before the first entry: the person says those days were clean */
   if (st.day1 && st.day1 < k0 && st.d1Hand === st.day1) return null;
   const counting = !!st.day1 && st.day1 < k0;

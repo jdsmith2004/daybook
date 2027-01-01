@@ -174,6 +174,7 @@ describe('the standing row', () => {
   it('gentle, in the first week: of your first days', () => {
     const d = slip({}, '2026-10-16', '12:00');
     expect(standRow(d, g, {}, '2026-10-20', at(20, 10), 'Torch')).toMatchObject({ big: '5 of your first 6 days', line: 'with no slip · a Torch' });
+    expect(standRow({}, g, {}, '2026-10-15', at(15, 10), 'Spark')).toMatchObject({ big: '1 day', line: 'with no slip · a Spark' });
   });
   it('gentle, after the first week: the last 7 days', () => {
     const d = slip(slip({}, '2026-10-16', '12:00'), '2026-10-21', '12:00');

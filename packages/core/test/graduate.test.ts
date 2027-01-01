@@ -80,6 +80,8 @@ describe('the one day number on Today', () => {
   });
   it('counts only the days since Day 1, and Day 1 itself says so', () => {
     expect(core.todayMeasure({}, st0, '2026-10-01')!.of).toBe('Day 1 is today');
+    const one = core.todayMeasure({}, st0, '2026-10-02')!;
+    expect([one.n, one.of]).toEqual([1, 'day with no slip']);
     const m = core.todayMeasure({}, st0, '2026-10-03')!;
     expect([m.n, m.of]).toEqual([2, 'of the last 2 days with no slip']);
     expect(m.cells!.slice(0, 5)).toEqual(['none', 'none', 'none', 'none', 'none']);

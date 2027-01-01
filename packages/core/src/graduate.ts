@@ -158,5 +158,5 @@ export function todayMeasure(days: Days, st: Settings, tk: DayKey): TodayMeasure
       sub: slipped ? 'A slip is data, not a reset. Today is a fresh day.' : 'A night counts once you tell me how it went.',
       cells,
     };
-  return { k: 'week', n, of: `of the last ${m} ${m === 1 ? 'day' : 'days'} with no slip`, sub: 'Small and close: one day at a time.', cells };
+  return { k: 'week', n, of: m === 1 ? 'day with no slip' : `of the last ${m} days with no slip`, sub: 'Small and close: one day at a time.', cells };
 }
